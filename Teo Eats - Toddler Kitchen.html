@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Teo Eats — Toddler Kitchen</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              DEFAULT: '#FAF8F5',
+              dark: '#F1EDE6',
+              card: '#FFFFFF',
+            },
+            sage: {
+              50: '#F2F6F3',
+              100: '#E1EAE4',
+              200: '#C5D6CA',
+              500: '#5B7C67',
+              600: '#496553',
+              700: '#3B5243',
+            },
+            terra: {
+              50: '#FDF4F0',
+              100: '#F9E4DC',
+              200: '#F2C7B7',
+              500: '#D67D5B',
+              600: '#C06746',
+            },
+            charcoal: {
+              DEFAULT: '#2D312E',
+              light: '#5A615C',
+              muted: '#88908A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2D312E;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbars cleanly for horizontal filter chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth modal & toast transitions */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.22s ease-out forwards;
+    }
+
+    /* Print Styles for Fridge Recipe Card */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-10">
+
+  <!-- Desktop & Mobile Top Header -->
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-cream-dark no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('recipes')">
+        <div class="w-10 h-10 rounded-2xl bg-sage-500 text-white flex items-center justify-center shadow-sm">
+          <!-- Cute Leaf/Bowl Icon -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z" opacity="0.2" fill="currentColor" stroke="none"/>
+            <path d="M4 13h16a8 8 0 0 1-16 0Z"/>
+            <path d="M12 4c-1.5 2-1.5 4 0 5 1.5-1 1.5-3 0-5Z"/>
+            <path d="M7.5 7c-.8 1.2-.5 2.5.8 3.2"/>
+            <path d="M16.5 7c.8 1.2.5 2.5-.8 3.2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-charcoal leading-tight">Teo Eats</h1>
+          <p class="text-[11px] font-medium text-charcoal-muted leading-none">Toddler Kitchen • 22m</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1 bg-cream-dark/70 p-1 rounded-2xl">
+        <button id="nav-desktop-recipes" onclick="switchTab('recipes')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-sage-600 shadow-sm">
+          Recipes
+        </button>
+        <button id="nav-desktop-whatihave" onclick="switchTab('whatihave')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal">
+          What I Have
+        </button>
+        <button id="nav-desktop-history" onclick="switchTab('history')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal">
+          Meal Log
+        </button>
+        <button id="nav-desktop-add" onclick="openRecipeForm(null)" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-sage-500 text-white hover:bg-sage-600 ml-1 flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add Recipe
+        </button>
+      </nav>
+
+      <!-- Workspace / Sync Status & Shopping List -->
+      <div class="flex items-center gap-2">
+        <button onclick="openShoppingDrawer()" title="Shopping List" class="relative p-2.5 rounded-xl bg-white border border-cream-dark text-charcoal-light hover:text-terra-600 hover:border-terra-200 transition-colors flex items-center gap-1.5 text-xs font-semibold">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span id="shopping-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-terra-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="openDataModal()" title="Backup & Family Space" class="p-2.5 rounded-xl bg-white border border-cream-dark text-charcoal-light hover:text-sage-600 hover:border-sage-200 transition-colors flex items-center gap-1.5 text-xs font-semibold">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-sage-500"></span>
+          <span class="hidden sm:inline" id="sync-label">Local Demo</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 no-print">
+
+    <!-- ================= VIEW 1: RECIPES LIBRARY ================= -->
+    <section id="view-recipes" class="space-y-4">
+      
+      <!-- Search & Sort Row -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-charcoal-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search recipes, ingredients (e.g. banana, oats), notes..."
+            class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white border border-cream-dark text-sm font-medium text-charcoal placeholder-charcoal-muted focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 shadow-sm transition-all"
+            oninput="handleSearch(this.value)"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 text-charcoal-muted hover:text-charcoal rounded-full">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <label for="sort-select" class="sr-only">Sort by</label>
+          <select
+            id="sort-select"
+            onchange="handleSort(this.value)"
+            class="w-full sm:w-auto px-4 py-3.5 rounded-2xl bg-white border border-cream-dark text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage-500/30 shadow-sm cursor-pointer"
+          >
+            <option value="lastMadeOldest">Sort: Needs Repeating</option>
+            <option value="lastMadeNewest">Sort: Made Recently</option>
+            <option value="ratingDesc">Sort: Top Rated</option>
+            <option value="prepAsc">Sort: Quickest First</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Horizontal Quick Filter Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0" id="filter-chips-container">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Subtle Pre-filled Week Hint Banner -->
+      <div class="bg-sage-50/80 border border-sage-200/70 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-sage-700 font-medium">
+        <span>✨ <strong>3 recipes made this week pre-filled</strong> — tap any card to add photos, ratings, or tweak approximate amounts (~).</span>
+      </div>
+
+      <!-- Recipe Count Summary -->
+      <div class="flex items-center justify-between text-xs font-semibold text-charcoal-muted px-1">
+        <span id="recipe-count-label">Showing 3 recipes</span>
+        <span class="hidden sm:inline">Tap any recipe to scale ingredients to what you have</span>
+      </div>
+
+      <!-- Recipe Cards Grid -->
+      <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="recipes-empty" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-cream-dark">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-cream-dark flex items-center justify-center text-3xl">🥣</div>
+        <h3 class="text-lg font-bold text-charcoal">No matching recipes</h3>
+        <p class="text-sm text-charcoal-muted mt-1 mb-5">Try clearing your search or adding a new family favorite.</p>
+        <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-sage-50 text-sage-700 font-semibold text-sm hover:bg-sage-100 transition-colors">
+          Reset Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: WHAT I HAVE (RIMI & FRIDGE MATCHER) ================= -->
+    <section id="view-whatihave" class="hidden space-y-5 pb-10">
+      <!-- Intro Header -->
+      <div class="bg-white rounded-3xl p-5 border border-cream-dark shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-charcoal flex items-center gap-2">
+            <span>🧺</span> What I Have
+          </h2>
+          <p class="text-sm text-charcoal-light mt-0.5">Import a Rimi order/receipt, type, or say what's in your fridge to find matching toddler meals.</p>
+        </div>
+        <button onclick="clearFridgeItems()" id="clear-fridge-btn" class="hidden shrink-0 px-3.5 py-2 rounded-xl bg-terra-50 text-terra-600 text-xs font-bold hover:bg-terra-100 transition-colors">
+          Clear list
+        </button>
+      </div>
+
+      <!-- Input Methods Card -->
+      <div class="bg-white rounded-3xl p-5 border border-cream-dark shadow-sm space-y-5">
+        <!-- Quick Free-Text + Voice Input -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted">Say or Type Ingredients</label>
+          <div class="flex gap-2">
+            <input
+              id="fridge-text-input"
+              type="text"
+              placeholder="e.g., chicken, zucchini, 2 eggs, oats..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault(); addFridgeFromText();}"
+              class="flex-1 px-4 py-3 rounded-2xl bg-cream border border-cream-dark text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500"
+            />
+            <button type="button" id="voice-btn" onclick="toggleVoiceInput()" title="Voice Input" class="px-3.5 rounded-2xl bg-terra-50 text-terra-600 hover:bg-terra-100 transition-colors flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </button>
+            <button type="button" onclick="addFridgeFromText()" class="px-4 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-bold shrink-0">
+              Add
+            </button>
+          </div>
+          <p id="voice-status" class="hidden text-xs font-semibold text-terra-600">🎙️ Listening... speak your ingredients now.</p>
+        </div>
+
+        <!-- Rimi Order / Receipt Paste or Upload -->
+        <div class="pt-4 border-t border-cream-dark space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-charcoal-muted">Import Rimi Order / Receipt</label>
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-sage-50 text-sage-700 hover:bg-sage-100 text-xs font-bold transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                .txt / .csv
+                <input type="file" accept=".txt,.csv,text/plain" onchange="handleRimiFileUpload(event)" class="hidden" />
+              </label>
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-terra-50 text-terra-600 hover:bg-terra-100 text-xs font-bold transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                Receipt Photo
+                <input type="file" accept="image/*" onchange="handleRimiReceiptPhoto(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <textarea
+            id="rimi-paste-input"
+            rows="3"
+            placeholder="Paste raw text copied from a Rimi order email or receipt (e.g., Rimi Smart Banāni 1.2kg 1.99€, Vistas fileja 400g 3.49€, Piens 1L...)"
+            class="w-full p-3 rounded-2xl bg-cream border border-cream-dark text-xs text-charcoal focus:outline-none focus:border-sage-500 resize-none"
+          ></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="rimi-parse-status" class="text-xs font-medium text-charcoal-muted">Strips prices, promos & translates common Latvian/English grocery labels.</span>
+            <button type="button" id="rimi-parse-btn" onclick="parseRimiTextInput()" class="shrink-0 px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold transition-colors">
+              Extract Ingredients
+            </button>
+          </div>
+        </div>
+
+        <!-- Always-Have Pantry Staples -->
+        <div class="pt-4 border-t border-cream-dark space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-charcoal-muted">Always-Have Pantry Staples</span>
+            <span class="text-[11px] text-charcoal-muted">Tap to toggle</span>
+          </div>
+          <div id="pantry-staples-container" class="flex flex-wrap gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Fridge Chips -->
+      <div id="active-fridge-section" class="hidden bg-white rounded-3xl p-4 border border-sage-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sage-700">In Your Fridge / Order (<span id="fridge-count">0</span>)</h3>
+          <span class="text-[11px] text-charcoal-muted">Tap a chip to mark <strong class="text-terra-600">Use first</strong></span>
+        </div>
+        <div id="fridge-chips-container" class="flex flex-wrap gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- AI Bonus Idea Generator -->
+      <div class="bg-gradient-to-br from-sage-50 to-terra-50 rounded-3xl p-5 border border-sage-200/70 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-charcoal">Need a fresh idea?</h3>
+            <p class="text-xs text-charcoal-light">Generate 1–2 quick, low-salt, choking-safe toddler meals (~22m) from your active ingredients.</p>
+          </div>
+          <button id="ai-idea-btn" onclick="generateAIIdeas()" class="shrink-0 px-4 py-3 rounded-2xl bg-terra-500 hover:bg-terra-600 text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
+            <span>✨</span> Create a New Toddler Meal
+          </button>
+        </div>
+        <div id="ai-ideas-container" class="hidden space-y-3 pt-2"></div>
+      </div>
+
+      <!-- Smart Meal Proposals -->
+      <div id="proposals-container" class="space-y-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: HISTORY / MEAL LOG ================= -->
+    <section id="view-history" class="hidden space-y-5 pb-8">
+      <div class="bg-white rounded-3xl p-5 border border-cream-dark shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-charcoal">Recent Meal Log</h2>
+          <p class="text-sm text-charcoal-light mt-0.5">See what your toddler ate recently to keep meals varied.</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-semibold">
+          <div class="px-3.5 py-2 rounded-2xl bg-sage-50 text-sage-700">
+            <span id="stat-this-week" class="text-base font-extrabold mr-1">0</span> meals this week
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl bg-terra-50 text-terra-600">
+            <span id="stat-total-logs" class="text-base font-extrabold mr-1">0</span> total logs
+          </div>
+        </div>
+      </div>
+
+      <div id="history-feed" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="history-empty" class="hidden text-center py-14 px-4 bg-white rounded-3xl border border-cream-dark">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-cream-dark flex items-center justify-center text-2xl">📅</div>
+        <h3 class="text-base font-bold text-charcoal">No meals logged yet</h3>
+        <p class="text-sm text-charcoal-muted mt-1">Tap "Made Today" on any recipe card to start tracking.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-cream-dark px-2 py-2 flex items-center justify-around no-print shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+    <button id="nav-mobile-recipes" onclick="switchTab('recipes')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-sage-600 bg-sage-50/80 transition-all">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span class="text-[10px] font-bold">Recipes</span>
+    </button>
+
+    <button id="nav-mobile-whatihave" onclick="switchTab('whatihave')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="text-[10px] font-bold">What I Have</span>
+    </button>
+
+    <button onclick="openRecipeForm(null)" class="flex items-center justify-center -mt-6 w-14 h-14 rounded-full bg-sage-500 text-white shadow-lg shadow-sage-500/30 active:scale-95 transition-transform border-4 border-cream">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <button id="nav-mobile-history" onclick="switchTab('history')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+      <span class="text-[10px] font-bold">Meal Log</span>
+    </button>
+  </nav>
+
+  <!-- ================= MODAL: RECIPE DETAIL & SCALER ================= -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-charcoal/50 backdrop-blur-sm no-print">
+    <div class="bg-cream w-full sm:max-w-2xl max-h-[94vh] sm:max-h-[90vh] sm:rounded-3xl rounded-t-3xl flex flex-col overflow-hidden shadow-2xl animate-fade-in-up">
+      <!-- Sticky Top Bar -->
+      <div class="bg-white px-5 py-4 border-b border-cream-dark flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="detail-meal-badge" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-sage-50 text-sage-700 shrink-0">Breakfast</span>
+          <span id="detail-last-made-badge" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-cream-dark text-charcoal-light truncate">Last made: Never</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openShareModal()" class="p-2.5 rounded-xl bg-sage-50 text-sage-700 hover:bg-sage-100 transition-colors" title="Share Recipe">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+          </button>
+          <button onclick="editCurrentRecipe()" class="p-2.5 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal transition-colors" title="Edit Recipe">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          </button>
+          <button onclick="closeDetailModal()" class="p-2.5 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal transition-colors" title="Close">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="overflow-y-auto flex-1 p-5 space-y-5">
+        <!-- Optional Photo Cover -->
+        <div id="detail-photo-wrapper" class="hidden rounded-2xl overflow-hidden border border-cream-dark aspect-[16/9] bg-cream-dark">
+          <img id="detail-photo-img" src="" alt="Recipe photo" class="w-full h-full object-cover" />
+        </div>
+
+        <!-- Title & Meta -->
+        <div>
+          <h2 id="detail-title" class="text-2xl font-extrabold text-charcoal leading-tight"></h2>
+          <div class="flex flex-wrap items-center gap-3 mt-2.5 text-sm font-medium text-charcoal-light">
+            <span class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-sage-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="detail-prep">15</span> min
+            </span>
+            <span class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-sage-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span id="detail-servings">4</span> toddler portions
+            </span>
+            <span id="detail-freezer-badge" class="hidden px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">❄️ Freezer-friendly</span>
+          </div>
+          <div id="detail-allergens" class="flex flex-wrap gap-1.5 mt-3"></div>
+        </div>
+
+        <!-- Toddler Approval Rating & Mood Tags -->
+        <div class="bg-white rounded-2xl p-4 border border-cream-dark shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-charcoal-muted">Toddler Approval</span>
+            <div id="detail-stars" class="flex items-center gap-1"></div>
+          </div>
+          <div id="detail-tags" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- SMART INGREDIENT ADAPTER -->
+        <div class="bg-white rounded-2xl p-4 border-2 border-sage-200 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-charcoal flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-lg bg-sage-500 text-white flex items-center justify-center text-xs">⚖️</span>
+                Adapt to What I Have
+              </h3>
+              <p class="text-xs text-charcoal-muted mt-0.5">Tap any ingredient to enter what's in your fridge, or pick a batch size.</p>
+            </div>
+            <button id="reset-scale-btn" onclick="resetScale()" class="hidden px-3 py-1.5 rounded-xl bg-terra-50 text-terra-600 text-xs font-bold hover:bg-terra-100 transition-colors shrink-0">
+              Reset (1x)
+            </button>
+          </div>
+
+          <!-- Quick Multipliers -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setMultiplier(0.5)" data-mult="0.5" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">0.5x</button>
+            <button onclick="setMultiplier(1)" data-mult="1" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-sage-500 text-white transition-colors">1x</button>
+            <button onclick="setMultiplier(1.5)" data-mult="1.5" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">1.5x</button>
+            <button onclick="setMultiplier(2)" data-mult="2" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">2x</button>
+            <button onclick="setMultiplier(3)" data-mult="3" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">3x</button>
+            <div class="flex items-center gap-1 ml-auto">
+              <span class="text-xs font-semibold text-charcoal-muted">Custom:</span>
+              <input id="custom-mult-input" type="number" step="0.1" min="0.1" max="20" placeholder="1.0" onchange="setMultiplier(parseFloat(this.value))" class="w-16 px-2 py-1.5 rounded-xl border border-cream-dark bg-cream text-xs font-bold text-center focus:outline-none focus:border-sage-500" />
+            </div>
+          </div>
+
+          <!-- Active Anchor Banner -->
+          <div id="scale-banner" class="hidden px-3 py-2 rounded-xl bg-terra-50 border border-terra-200 text-terra-600 text-xs font-bold flex items-center justify-between">
+            <span id="scale-banner-text"></span>
+          </div>
+
+          <!-- Interactive Ingredients List -->
+          <ul id="detail-ingredients" class="divide-y divide-cream-dark">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+
+        <!-- Steps -->
+        <div class="bg-white rounded-2xl p-4 border border-cream-dark shadow-sm">
+          <h3 class="text-sm font-extrabold text-charcoal mb-3">Preparation Steps</h3>
+          <ol id="detail-steps" class="space-y-3 text-sm text-charcoal-light"></ol>
+        </div>
+
+        <!-- Kitchen & Safety Notes (Editable inline) -->
+        <div class="bg-terra-50/60 rounded-2xl p-4 border border-terra-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-charcoal flex items-center gap-1.5">
+              <span>📝</span> Toddler Prep & Kitchen Notes
+            </h3>
+            <button onclick="saveInlineNote()" id="save-note-btn" class="hidden px-2.5 py-1 rounded-lg bg-sage-500 text-white text-xs font-bold">Save Note</button>
+          </div>
+          <textarea
+            id="detail-notes-input"
+            rows="3"
+            oninput="document.getElementById('save-note-btn').classList.remove('hidden')"
+            placeholder="e.g., Serve slightly cooled, mash lightly, freezes well for 2 months..."
+            class="w-full p-3 rounded-xl bg-white border border-terra-100 text-sm text-charcoal focus:outline-none focus:border-terra-500 resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Delete Recipe Action -->
+        <div class="pt-2 pb-4 flex justify-center">
+          <button onclick="confirmDeleteCurrentRecipe()" class="text-xs font-semibold text-red-500 hover:text-red-700 px-4 py-2 rounded-xl hover:bg-red-50 transition-colors">
+            Delete this recipe
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Action Bar -->
+      <div class="bg-white px-5 py-3.5 border-t border-cream-dark flex items-center gap-3 shrink-0">
+        <button onclick="openLogModal(currentRecipeId)" class="flex-1 py-3.5 px-4 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Log: Made Today
+        </button>
+        <button onclick="openShareModal()" class="py-3.5 px-5 rounded-2xl bg-terra-50 hover:bg-terra-100 text-terra-600 font-bold text-sm transition-all flex items-center gap-1.5">
+          Share
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT RECIPE ================= -->
+  <div id="form-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-charcoal/50 backdrop-blur-sm no-print">
+    <div class="bg-cream w-full sm:max-w-xl max-h-[94vh] sm:rounded-3xl rounded-t-3xl flex flex-col overflow-hidden shadow-2xl animate-fade-in-up">
+      <div class="bg-white px-5 py-4 border-b border-cream-dark flex items-center justify-between shrink-0">
+        <h2 id="form-modal-title" class="text-lg font-extrabold text-charcoal">Add New Recipe</h2>
+        <button onclick="closeRecipeForm()" class="p-2 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="recipe-form" onsubmit="saveRecipeForm(event)" class="overflow-y-auto flex-1 p-5 space-y-4">
+        <input type="hidden" id="form-recipe-id" />
+
+        <!-- Photo Uploader -->
+        <div id="form-photo-dropzone"
+          ondragover="event.preventDefault(); this.classList.add('border-sage-500','bg-sage-50/50')"
+          ondragleave="this.classList.remove('border-sage-500','bg-sage-50/50')"
+          ondrop="handleRecipePhotoDrop(event)"
+          class="bg-white rounded-2xl p-4 border-2 border-dashed border-cream-dark text-center transition-colors">
+          <input id="form-photo-input" type="file" accept="image/*" capture="environment" onchange="handleRecipePhotoSelect(event)" class="hidden" />
+          <div id="form-photo-empty" onclick="document.getElementById('form-photo-input').click()" class="cursor-pointer py-3 space-y-1.5">
+            <div class="w-11 h-11 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto text-xl">📷</div>
+            <p class="text-xs font-bold text-charcoal">Tap to add photo, take picture, or drag & drop</p>
+            <p class="text-[11px] text-charcoal-muted">Auto-compressed to save space</p>
+          </div>
+          <div id="form-photo-preview-wrap" class="hidden space-y-2.5">
+            <div class="relative rounded-xl overflow-hidden aspect-[16/9] bg-cream-dark">
+              <img id="form-photo-preview" src="" alt="Preview" class="w-full h-full object-cover" />
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span id="form-photo-size" class="font-semibold text-sage-700"></span>
+              <div class="flex gap-2">
+                <button type="button" onclick="document.getElementById('form-photo-input').click()" class="px-3 py-1 rounded-lg bg-sage-50 text-sage-700 font-bold hover:bg-sage-100">Replace</button>
+                <button type="button" onclick="removeFormPhoto()" class="px-3 py-1 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1">Recipe Title *</label>
+          <input id="form-title" required type="text" placeholder="e.g., Mini Banana Oat Pancakes" class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-dark text-sm font-semibold focus:outline-none focus:border-sage-500" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1">Meal Type</label>
+            <select id="form-meal-type" class="w-full px-3 py-3 rounded-2xl bg-white border border-cream-dark text-sm font-semibold focus:outline-none focus:border-sage-500">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snack">Snack</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1">Prep (min)</label>
+            <input id="form-prep" type="number" min="1" value="15" required class="w-full px-3 py-3 rounded-2xl bg-white border border-cream-dark text-sm font-semibold focus:outline-none focus:border-sage-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1">Portions</label>
+            <input id="form-servings" type="number" min="1" value="4" required class="w-full px-3 py-3 rounded-2xl bg-white border border-cream-dark text-sm font-semibold focus:outline-none focus:border-sage-500" />
+          </div>
+        </div>
+
+        <!-- Freezer & Allergens -->
+        <div class="bg-white p-4 rounded-2xl border border-cream-dark space-y-3">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input id="form-freezer" type="checkbox" class="w-4 h-4 rounded accent-sage-500" />
+            <span class="text-sm font-semibold text-charcoal">❄️ Freezer-friendly (great for batch prep)</span>
+          </label>
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-2">Allergens</span>
+            <div class="flex flex-wrap gap-2" id="form-allergens-chips">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Ingredients -->
+        <div class="bg-white p-4 rounded-2xl border border-cream-dark space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-charcoal-muted">Ingredients *</label>
+            <button type="button" onclick="addIngredientRow()" class="text-xs font-bold text-sage-600 hover:text-sage-700 bg-sage-50 px-2.5 py-1.5 rounded-xl">+ Add Item</button>
+          </div>
+          <div id="form-ingredients-list" class="space-y-2">
+            <!-- Dynamic rows -->
+          </div>
+        </div>
+
+        <!-- Steps -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1">Steps (one per line) *</label>
+          <textarea id="form-steps" rows="4" required placeholder="Mash banana in a bowl.&#10;Whisk in egg and oats.&#10;Cook small pancakes on low heat..." class="w-full p-3.5 rounded-2xl bg-white border border-cream-dark text-sm focus:outline-none focus:border-sage-500"></textarea>
+        </div>
+
+        <!-- Toddler Safety / Prep Notes -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1">Toddler Prep & Safety Notes</label>
+          <textarea id="form-notes" rows="2" placeholder="e.g., Cut into strips, serve slightly cooled..." class="w-full p-3.5 rounded-2xl bg-white border border-cream-dark text-sm focus:outline-none focus:border-sage-500"></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-3">
+          <button type="button" onclick="closeRecipeForm()" class="flex-1 py-3.5 rounded-2xl bg-cream-dark text-charcoal font-bold text-sm">Cancel</button>
+          <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow-sm">Save Recipe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LOG MEAL ================= -->
+  <div id="log-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl animate-fade-in-up space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-charcoal">Log Meal</h3>
+        <button onclick="closeLogModal()" class="p-1.5 rounded-xl bg-cream-dark text-charcoal-light">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="log-recipe-title" class="text-sm font-bold text-sage-700 bg-sage-50 px-3 py-2 rounded-xl"></p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1">Date Made</label>
+          <input id="log-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream text-sm font-semibold focus:outline-none focus:border-sage-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1.5">How did it go?</label>
+          <div class="flex flex-wrap gap-2" id="log-reaction-chips">
+            <button type="button" onclick="selectLogReaction(this, 'Cleared Plate')" class="log-react-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sage-500 text-white">Cleared Plate</button>
+            <button type="button" onclick="selectLogReaction(this, 'Ate Half')" class="log-react-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-dark text-charcoal">Ate Half</button>
+            <button type="button" onclick="selectLogReaction(this, 'Picky Today')" class="log-react-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-dark text-charcoal">Picky Today</button>
+            <button type="button" onclick="selectLogReaction(this, 'All-Time Favorite')" class="log-react-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-dark text-charcoal">All-Time Favorite</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1">Quick Note (optional)</label>
+          <input id="log-note" type="text" placeholder="e.g., Added extra grated carrot, froze 2 portions" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-cream text-sm focus:outline-none focus:border-sage-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1">Plate Check Photo (optional)</label>
+          <input id="log-photo-input" type="file" accept="image/*" capture="environment" onchange="handleLogPhotoSelect(event)" class="hidden" />
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="document.getElementById('log-photo-input').click()" class="px-3.5 py-2 rounded-xl bg-cream-dark hover:bg-sage-50 text-charcoal text-xs font-bold transition-colors">
+              📷 Add Photo
+            </button>
+            <div id="log-photo-preview-wrap" class="hidden flex items-center gap-2">
+              <img id="log-photo-preview" src="" class="w-10 h-10 rounded-lg object-cover border border-cream-dark" />
+              <button type="button" onclick="removeLogPhoto()" class="text-xs font-bold text-red-500">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeLogModal()" class="flex-1 py-3 rounded-2xl bg-cream-dark text-charcoal font-bold text-sm">Cancel</button>
+        <button onclick="submitMealLog()" class="flex-1 py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm">Save Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SHARE RECIPE ================= -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl animate-fade-in-up space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-charcoal">Share with Caregiver</h3>
+        <button onclick="closeShareModal()" class="p-1.5 rounded-xl bg-cream-dark text-charcoal-light">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-charcoal-muted">Ready for WhatsApp, SMS, partner, nanny, or grandparents. Includes your <strong class="text-sage-600">currently scaled amounts</strong>.</p>
+
+      <textarea id="share-text-preview" readonly rows="8" class="w-full p-3.5 rounded-2xl bg-cream border border-cream-dark text-xs font-mono text-charcoal leading-relaxed focus:outline-none"></textarea>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button onclick="copyShareText()" class="py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          Copy Text
+        </button>
+        <button id="web-share-btn" onclick="nativeShareRecipe()" class="hidden py-3 rounded-2xl bg-charcoal hover:bg-charcoal-light text-white font-bold text-xs flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+          Share...
+        </button>
+        <button onclick="printRecipeCard()" class="py-3 rounded-2xl bg-terra-50 hover:bg-terra-100 text-terra-600 font-bold text-xs flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          Print Card
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DRAWER: SHOPPING LIST ================= -->
+  <div id="shopping-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-charcoal/50 backdrop-blur-sm no-print">
+    <div class="bg-cream w-full max-w-sm h-full flex flex-col shadow-2xl animate-fade-in-up">
+      <div class="bg-white px-5 py-4 border-b border-cream-dark flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-charcoal flex items-center gap-2">
+          <span>🛒</span> Shopping List
+        </h3>
+        <button onclick="closeShoppingDrawer()" class="p-2 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-cream-dark bg-white">
+        <div class="flex gap-2">
+          <input id="shopping-add-input" type="text" placeholder="Add missing item..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addManualShoppingItem();}" class="flex-1 px-3 py-2 rounded-xl bg-cream border border-cream-dark text-sm focus:outline-none focus:border-sage-500" />
+          <button onclick="addManualShoppingItem()" class="px-3.5 py-2 rounded-xl bg-sage-500 text-white text-xs font-bold">Add</button>
+        </div>
+      </div>
+
+      <ul id="shopping-list-items" class="flex-1 overflow-y-auto p-4 space-y-2">
+        <!-- Populated by JS -->
+      </ul>
+
+      <div class="p-4 bg-white border-t border-cream-dark space-y-2">
+        <button onclick="copyShoppingList()" class="w-full py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm">
+          Copy for Rimi / WhatsApp
+        </button>
+        <button onclick="clearShoppingList()" class="w-full py-2.5 rounded-2xl bg-cream-dark hover:bg-red-50 text-charcoal-light hover:text-red-600 font-bold text-xs transition-colors">
+          Clear Checked & List
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BACKUP / DATA / FAMILY SPACE ================= -->
+  <div id="data-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl animate-fade-in-up space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-charcoal">Family Space & Backup</h3>
+        <button onclick="closeDataModal()" class="p-1.5 rounded-xl bg-cream-dark text-charcoal-light">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="sync-status-box" class="p-3.5 rounded-2xl bg-cream border border-cream-dark text-xs text-charcoal-light leading-relaxed">
+        Running in local preview mode with pre-loaded toddler recipes. You can export your recipes as JSON to share with a partner or back them up.
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="exportRecipesJSON()" class="w-full py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm">
+          Export Recipes & Logs (JSON)
+        </button>
+        <label class="block w-full py-3 rounded-2xl bg-cream-dark hover:bg-sage-50 text-charcoal font-bold text-sm text-center cursor-pointer transition-colors">
+          Import Recipes (JSON)
+          <input type="file" accept=".json" onchange="importRecipesJSON(event)" class="hidden" />
+        </label>
+        <button onclick="restoreDefaultWeekRecipes()" class="w-full py-2.5 rounded-2xl bg-terra-50 hover:bg-terra-100 text-terra-600 font-bold text-xs transition-colors">
+          Restore Default 3 Recipes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOM DELETE CONFIRMATION MODAL ================= -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-charcoal/50 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center space-y-4 animate-fade-in-up">
+      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto text-xl">🗑️</div>
+      <div>
+        <h3 class="text-base font-extrabold text-charcoal">Delete Recipe?</h3>
+        <p class="text-xs text-charcoal-muted mt-1">This will remove the recipe from your library.</p>
+      </div>
+      <div class="flex gap-2.5">
+        <button onclick="document.getElementById('delete-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-cream-dark text-charcoal font-bold text-sm">Cancel</button>
+        <button onclick="executeDeleteRecipe()" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HIDDEN PRINT AREA ================= -->
+  <div id="print-area" class="hidden p-8 bg-white text-black">
+    <!-- Populated by JS before window.print() -->
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-2xl bg-charcoal text-white text-sm font-semibold shadow-xl flex items-center gap-2 no-print">
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- ================= MAIN APPLICATION & FIREBASE SCRIPT ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Constants
+    const SEED_VERSION_KEY = 'tinybites_v3_user_week';
+    const ALLERGENS = ['Oats', 'Egg', 'Dairy', 'Gluten', 'Fish', 'Nuts', 'Soy', 'Sesame'];
+    const MOOD_TAGS = ['All-Time Favorite', 'Cleared Plate', 'Liked It', 'Ate a Few Bites', 'Skip for Now'];
+    const PANTRY_STAPLES = [
+      'water or low-sodium broth', 'olive oil or butter', 'salt', 'pepper', 'oats', 'milk', 'onion', 'carrot'
+    ];
+    const GROCERY_ALIASES = {
+      'banāni': 'ripe bananas', 'banani': 'ripe bananas', 'banāns': 'ripe bananas', 'banana': 'ripe bananas', 'bananas': 'ripe bananas', 'бананы': 'ripe bananas', 'банан': 'ripe bananas',
+      'auzu pārslas': 'oats', 'auzu parslas': 'oats', 'auzas': 'oats', 'rolled oats': 'oats', 'oats': 'oats', 'овсянка': 'oats', 'овсяные хлопья': 'oats',
+      'biezpiens': 'biezpiens', 'biezpiena': 'biezpiens', 'tvorog': 'biezpiens', 'творог': 'biezpiens', 'cottage cheese': 'biezpiens', 'curd': 'biezpiens', "farmer's cheese": 'biezpiens',
+      'manna': 'manna', 'mannā': 'manna', 'mannas putraimi': 'manna', 'semolina': 'manna', 'манка': 'manna', 'манная крупа': 'manna',
+      'mellenes': 'blueberries', 'blueberry': 'blueberries', 'blueberries': 'blueberries', 'черника': 'blueberries', 'голубика': 'blueberries',
+      'burkāns': 'carrot', 'burkāni': 'carrot', 'burkani': 'carrot', 'carrot': 'carrot', 'carrots': 'carrot', 'морковь': 'carrot',
+      'sīpols': 'onion', 'sīpoli': 'onion', 'sipols': 'onion', 'sipoli': 'onion', 'onion': 'onion', 'onions': 'onion', 'лук': 'onion',
+      'kartupelis': 'potatoes', 'kartupeļi': 'potatoes', 'kartupeli': 'potatoes', 'potato': 'potatoes', 'potatoes': 'potatoes', 'картофель': 'potatoes', 'картошка': 'potatoes',
+      'vistas fileja': 'chicken breast', 'vista': 'chicken breast', 'chicken breast': 'chicken breast', 'chicken': 'chicken breast', 'куриная грудка': 'chicken breast', 'курица': 'chicken breast',
+      'buljons': 'water or low-sodium broth', 'ūdens': 'water or low-sodium broth', 'udens': 'water or low-sodium broth', 'broth': 'water or low-sodium broth', 'water': 'water or low-sodium broth', 'вода': 'water or low-sodium broth', 'бульон': 'water or low-sodium broth',
+      'olīveļļa': 'olive oil or butter', 'eļļa': 'olive oil or butter', 'sviests': 'olive oil or butter', 'olive oil': 'olive oil or butter', 'butter': 'olive oil or butter', 'oil': 'olive oil or butter', 'масло': 'olive oil or butter'
+    };
+    const FILTER_CHIPS = [
+      { id: 'All', label: 'All Recipes' },
+      { id: 'ThisWeek', label: 'Made This Week' },
+      { id: 'Breakfast', label: 'Breakfast' },
+      { id: 'Lunch', label: 'Lunch' },
+      { id: 'Dinner', label: 'Dinner' },
+      { id: 'Snack', label: 'Snack' },
+      { id: 'Quick', label: 'Quick (≤25m)' },
+      { id: 'TopRated', label: 'Top Rated' },
+      { id: 'NotRecent', label: 'Not Made Recently' },
+    ];
+
+    // Helper for relative dates in sample data
+    const daysAgoISO = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      return d.toISOString().split('T')[0];
+    };
+
+    // User's Exact 3 Recipes Made This Week
+    const SAMPLE_RECIPES = [
+      {
+        id: 'rec-banana-oat-cookies',
+        title: 'Banana Oat Cookies',
+        mealType: 'Snack',
+        prepTime: 20,
+        servings: 10,
+        servingsLabel: '10 small cookies',
+        freezerFriendly: true,
+        allergens: ['Oats'],
+        rating: 0,
+        tags: ['No Added Sugar', 'Freezer-Friendly', 'Finger Food', '2 Ingredients', 'Quick'],
+        keywords: ['banana', 'banāni', 'бананы', 'oat', 'oats', 'auzas', 'овсянка', 'cookies', 'pechene', 'печенье'],
+        notes: 'Check that cookies are soft enough for a 22-month-old to chew easily, and cool thoroughly before serving.',
+        ingredients: [
+          { name: 'Ripe bananas', qty: 2, unit: 'pcs', note: 'mashed well', approx: false },
+          { name: 'Oats (rolled or quick)', qty: 1, unit: 'cup', note: '~90 g; quick oats give a softer texture', approx: false }
+        ],
+        steps: [
+          'Mash the 2 ripe bananas in a bowl until mostly smooth.',
+          'Mix in 1 cup of oats until combined (let sit ~5 minutes if the mixture feels soft).',
+          'Roll into small balls (or gently flatten for easier toddler holding) and place on a lined baking tray.',
+          'Bake in a preheated oven (~180°C for ~12–15 minutes) until lightly golden and set. Cool completely before serving.'
+        ],
+        lastMade: daysAgoISO(4)
+      },
+      {
+        id: 'rec-zapekanka-biezpiens',
+        title: 'Запеканка (Biezpiens Bake)',
+        mealType: 'Breakfast',
+        prepTime: 35,
+        servings: 3,
+        servingsLabel: '2–3 toddler portions',
+        freezerFriendly: false,
+        allergens: ['Dairy', 'Gluten'],
+        rating: 0,
+        tags: ['No Added Sugar', 'High Protein', 'Oven Bake', 'Biezpiens'],
+        keywords: ['запеканка', 'biezpiens', 'biezpiena sacepums', 'cottage cheese', 'curd', 'manna', 'semolina', 'творог', 'манка', 'blueberries', 'mellenes'],
+        notes: 'Let cool to warm and test the center temperature; squash or halve any large blueberries if needed.',
+        ingredients: [
+          { name: 'Ripe bananas', qty: 2, unit: 'pcs', note: 'mashed', approx: false },
+          { name: 'Biezpiens (farmer\'s curd)', qty: 100, unit: 'g', note: 'Latvian curd / cottage cheese', approx: false },
+          { name: 'Manna (semolina)', qty: 30, unit: 'g', note: '~2 tbsp, approx. — adjust to preferred thickness', approx: true },
+          { name: 'Blueberries', qty: 50, unit: 'g', note: '~1 handful, approx. — fresh or frozen, for top', approx: true }
+        ],
+        steps: [
+          'Mash the 2 ripe bananas and mix well with 100 g biezpiens and the manna (semolina).',
+          'Pour into a small greased or lined baking form (optionally let rest ~10 min so the manna softens).',
+          'Add blueberries evenly on top.',
+          'Bake in the oven (~180°C for ~25–30 minutes depending on dish depth) until set and lightly golden at the edges.'
+        ],
+        lastMade: daysAgoISO(2)
+      },
+      {
+        id: 'rec-chicken-soup',
+        title: 'Chicken Soup',
+        mealType: 'Lunch',
+        prepTime: 35,
+        servings: 4,
+        servingsLabel: '3–4 portions',
+        freezerFriendly: true,
+        allergens: [],
+        rating: 0,
+        tags: ['One-Pot', 'Freezer-Friendly', 'Comfort Food', 'No Salt Toddler Option'],
+        keywords: ['chicken', 'soup', 'vista', 'zupa', 'курица', 'суп', 'potato', 'kartupeli', 'carrot', 'burkāni', 'onion', 'sīpoli'],
+        notes: 'Keep salt out of the toddler portion (season adult bowls separately). Cool broth before serving and shred or dice chicken small.',
+        ingredients: [
+          { name: 'Carrot', qty: 1, unit: 'pcs', note: 'medium, approx. — finely chopped or grated', approx: true },
+          { name: 'Onion', qty: 1, unit: 'pcs', note: 'small/medium, approx. — finely chopped', approx: true },
+          { name: 'Potatoes', qty: 3, unit: 'pcs', note: 'peeled and cubed', approx: false },
+          { name: 'Chicken breast', qty: 150, unit: 'g', note: 'approx. — cut into small pieces', approx: true },
+          { name: 'Water or low-sodium broth', qty: 800, unit: 'ml', note: 'approx. — adjust for preferred thickness', approx: true },
+          { name: 'Olive oil or butter', qty: 1, unit: 'tbsp', note: 'approx. — for sautéing carrot & onion', approx: true }
+        ],
+        steps: [
+          'Chop the carrot and onion, put them on a pan (with a touch of oil or butter), and sauté until soft and golden.',
+          'Peel and cut the 3 potatoes into bite-sized cubes, place in a pot with water/broth, and bring to a boil.',
+          'Add the golden carrot and onion mixture and the chicken breast pieces.',
+          'Mix and boil/simmer gently until the potatoes are tender and the chicken breast is thoroughly cooked through (~15–20 minutes).'
+        ],
+        lastMade: daysAgoISO(1)
+      }
+    ];
+
+    const SAMPLE_LOGS = [
+      { id: 'log-week-3', recipeId: 'rec-chicken-soup', recipeTitle: 'Chicken Soup', date: daysAgoISO(1), reaction: 'Not logged yet', note: 'Made this week (pre-filled)' },
+      { id: 'log-week-2', recipeId: 'rec-zapekanka-biezpiens', recipeTitle: 'Запеканка (Biezpiens Bake)', date: daysAgoISO(2), reaction: 'Not logged yet', note: 'Made this week (pre-filled)' },
+      { id: 'log-week-1', recipeId: 'rec-banana-oat-cookies', recipeTitle: 'Banana Oat Cookies', date: daysAgoISO(4), reaction: 'Not logged yet', note: 'Made this week (pre-filled)' }
+    ];
+
+    // App State
+    let state = {
+      recipes: [...SAMPLE_RECIPES],
+      logs: [...SAMPLE_LOGS],
+      search: '',
+      filter: 'All',
+      sort: 'lastMadeNewest',
+      activeTab: 'recipes',
+      currentRecipeId: null,
+      scaleFactor: 1,
+      anchorIndex: null,
+      anchorValue: null,
+      logRecipeId: null,
+      logReaction: 'Cleared Plate',
+      formAllergens: [],
+      formPhoto: null,
+      logPhoto: null,
+      fridgeItems: [], // { name: string, useFirst: boolean }
+      activePantry: ['water or low-sodium broth', 'olive oil or butter', 'oats'],
+      shoppingList: [], // { text: string, checked: boolean }
+      aiIdeas: [],
+      firebaseEnabled: false,
+      db: null,
+      userId: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'tinybites-app'
+    };
+
+    // Expose functions globally for inline HTML handlers
+    Object.assign(window, {
+      switchTab, handleSearch, clearSearch, handleSort, setFilter, resetFilters,
+      openDetailModal, closeDetailModal, setMultiplier, resetScale,
+      startAnchorEdit, applyAnchorEdit, saveInlineNote, setDetailRating, toggleDetailTag,
+      openRecipeForm, closeRecipeForm, addIngredientRow, removeIngredientRow, toggleFormAllergen, saveRecipeForm,
+      handleRecipePhotoSelect, handleRecipePhotoDrop, removeFormPhoto,
+      editCurrentRecipe, confirmDeleteCurrentRecipe, executeDeleteRecipe,
+      openLogModal, closeLogModal, selectLogReaction, submitMealLog, handleLogPhotoSelect, removeLogPhoto,
+      openShareModal, closeShareModal, copyShareText, nativeShareRecipe, printRecipeCard,
+      openDataModal, closeDataModal, exportRecipesJSON, importRecipesJSON, restoreDefaultWeekRecipes,
+      addFridgeFromText, toggleFridgeUseFirst, removeFridgeItem, clearFridgeItems,
+      togglePantryStaple, parseRimiTextInput, handleRimiFileUpload, handleRimiReceiptPhoto,
+      toggleVoiceInput, generateAIIdeas, saveAIIdeaAsRecipe,
+      openShoppingDrawer, closeShoppingDrawer, addToShoppingList, addManualShoppingItem,
+      toggleShoppingItem, copyShoppingList, clearShoppingList
+    });
+
+    // Expose currentRecipeId getter for inline button
+    Object.defineProperty(window, 'currentRecipeId', {
+      get: () => state.currentRecipeId
+    });
+
+    // Initialize Firebase gracefully (if config exists)
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('No Firebase config provided');
+        }
+        const config = JSON.parse(__firebase_config);
+        const app = initializeApp(config);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const user = auth.currentUser;
+        if (!user) throw new Error('Auth failed');
+
+        state.db = db;
+        state.userId = user.uid;
+        state.firebaseEnabled = true;
+
+        document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+        document.getElementById('sync-label').textContent = 'Synced';
+        document.getElementById('sync-status-box').innerHTML = `<strong>Cloud Sync Active</strong><br>Your recipes and meal logs are saved automatically.<br><span class="text-[11px] opacity-75">User ID: ${user.uid}</span>`;
+
+        const recipesCol = collection(db, 'artifacts', state.appId, 'users', user.uid, 'recipes');
+        const logsCol = collection(db, 'artifacts', state.appId, 'users', user.uid, 'logs');
+
+        onSnapshot(recipesCol, (snap) => {
+          if (snap.empty) {
+            // Seed sample recipes once into Firestore
+            SAMPLE_RECIPES.forEach(r => setDoc(doc(recipesCol, r.id), r).catch(() => {}));
+          } else {
+            state.recipes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderRecipes();
+            if (state.currentRecipeId) renderDetailModal();
+          }
+        }, () => {});
+
+        onSnapshot(logsCol, (snap) => {
+          if (snap.empty) {
+            SAMPLE_LOGS.forEach(l => setDoc(doc(logsCol, l.id), l).catch(() => {}));
+          } else {
+            state.logs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            renderHistory();
+          }
+        }, () => {});
+      } catch (err) {
+        // Fallback to local in-memory demo seamlessly
+        state.firebaseEnabled = false;
+        document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-terra-500';
+        document.getElementById('sync-label').textContent = 'Local Demo';
+      }
+    }
+
+    async function restoreDefaultWeekRecipes() {
+      state.recipes = [...SAMPLE_RECIPES];
+      state.logs = [...SAMPLE_LOGS];
+      for (const r of state.recipes) await persistRecipe(r);
+      for (const l of state.logs) await persistLog(l);
+      renderRecipes();
+      renderHistory();
+      closeDataModal();
+      showToast('Restored your 3 recipes made this week!');
+    }
+
+    async function persistRecipe(recipe) {
+      if (state.firebaseEnabled && state.db && state.userId) {
+        try {
+          await setDoc(doc(state.db, 'artifacts', state.appId, 'users', state.userId, 'recipes', recipe.id), recipe);
+        } catch (e) { console.error(e); }
+      }
+    }
+
+    async function removeRecipeFromDB(id) {
+      if (state.firebaseEnabled && state.db && state.userId) {
+        try {
+          await deleteDoc(doc(state.db, 'artifacts', state.appId, 'users', state.userId, 'recipes', id));
+        } catch (e) { console.error(e); }
+      }
+    }
+
+    async function persistLog(log) {
+      if (state.firebaseEnabled && state.db && state.userId) {
+        try {
+          await setDoc(doc(state.db, 'artifacts', state.appId, 'users', state.userId, 'logs', log.id), log);
+        } catch (e) { console.error(e); }
+      }
+    }
+
+    // Formatting Helpers
+    function formatQty(val) {
+      if (isNaN(val)) return '0';
+      const rounded = Math.round(val * 100) / 100;
+      if (Number.isInteger(rounded)) return rounded.toString();
+      const frac = rounded - Math.floor(rounded);
+      const whole = Math.floor(rounded);
+      if (Math.abs(frac - 0.5) < 0.06) return whole > 0 ? `${whole} ½` : '½';
+      if (Math.abs(frac - 0.25) < 0.06) return whole > 0 ? `${whole} ¼` : '¼';
+      if (Math.abs(frac - 0.75) < 0.06) return whole > 0 ? `${whole} ¾` : '¾';
+      return (Math.round(rounded * 10) / 10).toString();
+    }
+
+    function getDaysSince(dateStr) {
+      if (!dateStr) return Infinity;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const then = new Date(dateStr + 'T00:00:00');
+      const diff = Math.round((now - then) / (1000 * 60 * 60 * 24));
+      return diff;
+    }
+
+    function formatLastMade(dateStr) {
+      const days = getDaysSince(dateStr);
+      if (days === Infinity) return { label: 'Never made', cls: 'bg-cream-dark text-charcoal-muted' };
+      if (days <= 0) return { label: 'Today', cls: 'bg-sage-50 text-sage-700' };
+      if (days === 1) return { label: 'Yesterday', cls: 'bg-sage-50 text-sage-700' };
+      if (days <= 6) return { label: `${days}d ago`, cls: 'bg-cream-dark text-charcoal-light' };
+      return { label: `${days}d ago`, cls: 'bg-terra-50 text-terra-600' };
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('view-recipes').classList.toggle('hidden', tab !== 'recipes');
+      document.getElementById('view-history').classList.toggle('hidden', tab !== 'history');
+
+      // Desktop nav styles
+      const dRec = document.getElementById('nav-desktop-recipes');
+      const dHis = document.getElementById('nav-desktop-history');
+      dRec.className = tab === 'recipes'
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-sage-600 shadow-sm'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal';
+      dHis.className = tab === 'history'
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-sage-600 shadow-sm'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal';
+
+      // Mobile nav styles
+      const mRec = document.getElementById('nav-mobile-recipes');
+      const mWih = document.getElementById('nav-mobile-whatihave');
+      const mHis = document.getElementById('nav-mobile-history');
+      const dWih = document.getElementById('nav-desktop-whatihave');
+
+      document.getElementById('view-whatihave').classList.toggle('hidden', tab !== 'whatihave');
+
+      dWih.className = tab === 'whatihave'
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-sage-600 shadow-sm'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal';
+
+      mRec.className = tab === 'recipes'
+        ? 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-sage-600 bg-sage-50/80 transition-all'
+        : 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all';
+      mWih.className = tab === 'whatihave'
+        ? 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-sage-600 bg-sage-50/80 transition-all'
+        : 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all';
+      mHis.className = tab === 'history'
+        ? 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-sage-600 bg-sage-50/80 transition-all'
+        : 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all';
+
+      if (tab === 'history') renderHistory();
+      if (tab === 'whatihave') renderWhatIHave();
+    }
+
+    // ================= IMAGE COMPRESSION HELPER =================
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read file'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const kb = Math.round((dataUrl.length * 0.75) / 1024);
+            resolve({ dataUrl, kb });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleRecipePhotoSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const { dataUrl, kb } = await compressImageFile(file, 800, 0.72);
+        state.formPhoto = dataUrl;
+        document.getElementById('form-photo-preview').src = dataUrl;
+        document.getElementById('form-photo-size').textContent = `Compressed: ~${kb} KB`;
+        document.getElementById('form-photo-empty').classList.add('hidden');
+        document.getElementById('form-photo-preview-wrap').classList.remove('hidden');
+      } catch (err) {
+        showToast('Could not process image');
+      }
+    }
+
+    function handleRecipePhotoDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('border-sage-500', 'bg-sage-50/50');
+      const file = event.dataTransfer?.files?.[0];
+      if (file && file.type.startsWith('image/')) {
+        handleRecipePhotoSelect({ target: { files: [file] } });
+      }
+    }
+
+    function removeFormPhoto() {
+      state.formPhoto = null;
+      document.getElementById('form-photo-input').value = '';
+      document.getElementById('form-photo-empty').classList.remove('hidden');
+      document.getElementById('form-photo-preview-wrap').classList.add('hidden');
+    }
+
+    async function handleLogPhotoSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const { dataUrl } = await compressImageFile(file, 640, 0.68);
+        state.logPhoto = dataUrl;
+        document.getElementById('log-photo-preview').src = dataUrl;
+        document.getElementById('log-photo-preview-wrap').classList.remove('hidden');
+      } catch (err) {
+        showToast('Could not process photo');
+      }
+    }
+
+    function removeLogPhoto() {
+      state.logPhoto = null;
+      document.getElementById('log-photo-input').value = '';
+      document.getElementById('log-photo-preview-wrap').classList.add('hidden');
+    }
+
+    // Search, Filter & Sort
+    function handleSearch(val) {
+      state.search = val.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !val);
+      renderRecipes();
+    }
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleSearch('');
+    }
+    function handleSort(val) {
+      state.sort = val;
+      renderRecipes();
+    }
+    function setFilter(id) {
+      state.filter = id;
+      renderFilterChips();
+      renderRecipes();
+    }
+    function resetFilters() {
+      state.search = '';
+      state.filter = 'All';
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderFilterChips();
+      renderRecipes();
+    }
+
+    function renderFilterChips() {
+      const container = document.getElementById('filter-chips-container');
+      container.innerHTML = FILTER_CHIPS.map(chip => {
+        const active = state.filter === chip.id;
+        return `<button onclick="setFilter('${chip.id}')" class="shrink-0 px-4 py-2 rounded-2xl text-xs font-bold transition-all ${
+          active
+            ? 'bg-sage-500 text-white shadow-sm'
+            : 'bg-white text-charcoal-light border border-cream-dark hover:border-sage-200'
+        }">${chip.label}</button>`;
+      }).join('');
+    }
+
+    function getFilteredRecipes() {
+      let list = state.recipes.filter(r => {
+        // Text search
+        if (state.search) {
+          const hay = [
+            r.title, r.mealType, r.notes || '',
+            ...(r.keywords || []),
+            ...(r.ingredients || []).map(i => `${i.name} ${i.note || ''}`),
+            ...(r.allergens || []),
+            ...(r.tags || [])
+          ].join(' ').toLowerCase();
+          if (!hay.includes(state.search)) return false;
+        }
+        // Filter chip
+        if (state.filter === 'ThisWeek') {
+          if (getDaysSince(r.lastMade) > 7) return false;
+        } else if (state.filter === 'Breakfast' || state.filter === 'Lunch' || state.filter === 'Dinner' || state.filter === 'Snack') {
+          if (r.mealType !== state.filter) return false;
+        } else if (state.filter === 'Quick') {
+          if ((r.prepTime || 99) > 25) return false;
+        } else if (state.filter === 'TopRated') {
+          if ((r.rating || 0) < 4) return false;
+        } else if (state.filter === 'NotRecent') {
+          if (getDaysSince(r.lastMade) < 7) return false;
+        }
+        return true;
+      });
+
+      // Sort
+      list.sort((a, b) => {
+        if (state.sort === 'lastMadeOldest') {
+          return getDaysSince(b.lastMade) - getDaysSince(a.lastMade);
+        }
+        if (state.sort === 'lastMadeNewest') {
+          return getDaysSince(a.lastMade) - getDaysSince(b.lastMade);
+        }
+        if (state.sort === 'ratingDesc') {
+          return (b.rating || 0) - (a.rating || 0);
+        }
+        if (state.sort === 'prepAsc') {
+          return (a.prepTime || 99) - (b.prepTime || 99);
+        }
+        return 0;
+      });
+
+      return list;
+    }
+
+    function renderRecipes() {
+      const list = getFilteredRecipes();
+      const grid = document.getElementById('recipes-grid');
+      const empty = document.getElementById('recipes-empty');
+      document.getElementById('recipe-count-label').textContent = `Showing ${list.length} recipe${list.length === 1 ? '' : 's'}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(r => {
+        const lm = formatLastMade(r.lastMade);
+        const hasRating = (r.rating || 0) > 0;
+        const stars = hasRating
+          ? Array.from({ length: 5 }, (_, i) =>
+              `<svg class="w-3.5 h-3.5 ${i < r.rating ? 'text-terra-500 fill-terra-500' : 'text-cream-dark fill-cream-dark'}" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`
+            ).join('')
+          : `<span class="text-[11px] font-bold text-terra-600 bg-terra-50 px-2 py-0.5 rounded-lg">Tap to rate</span>`;
+
+        return `
+        <article class="bg-white rounded-3xl border border-cream-dark shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">
+          <div onclick="openDetailModal('${r.id}')" class="cursor-pointer">
+            ${r.photo
+              ? `<div class="aspect-[16/10] bg-cream-dark overflow-hidden"><img src="${r.photo}" alt="${r.title}" class="w-full h-full object-cover" /></div>`
+              : `<div class="aspect-[16/10] bg-gradient-to-br from-sage-50 to-terra-50 flex items-center justify-center text-3xl">${r.mealType === 'Breakfast' ? '🥞' : r.mealType === 'Snack' ? '🧁' : '🥣'}</div>`
+            }
+            <div class="p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sage-50 text-sage-700">${r.mealType}</span>
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold ${lm.cls}">${lm.label}</span>
+              </div>
+
+              <h3 class="text-base font-extrabold text-charcoal leading-snug line-clamp-2">${r.title}</h3>
+
+              <div class="flex items-center justify-between text-xs font-medium text-charcoal-muted">
+                <span class="flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  ${r.prepTime} min
+                  ${r.freezerFriendly ? '<span class="ml-1" title="Freezer-friendly">❄️</span>' : ''}
+                </span>
+                <div class="flex items-center gap-0.5">${stars}</div>
+              </div>
+
+              ${(r.allergens || []).length > 0 ? `
+                <div class="flex flex-wrap gap-1 pt-0.5">
+                  ${r.allergens.map(a => `<span class="px-2 py-0.5 rounded-lg bg-cream text-charcoal-light text-[10px] font-semibold">${a}</span>`).join('')}
+                </div>
+              ` : `<div class="pt-0.5"><span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Allergen-free</span></div>`}
+            </div>
+          </div>
+
+          <div class="px-4 pb-4 pt-2 border-t border-cream-dark flex items-center gap-2">
+            <button onclick="openLogModal('${r.id}')" class="flex-1 py-2.5 rounded-xl bg-sage-50 hover:bg-sage-500 text-sage-700 hover:text-white text-xs font-bold transition-colors">
+              ✓ Made Today
+            </button>
+            <button onclick="openDetailModal('${r.id}')" class="px-3.5 py-2.5 rounded-xl bg-cream-dark hover:bg-sage-100 text-charcoal text-xs font-bold transition-colors">
+              Scale
+            </button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    // History View
+    function renderHistory() {
+      const feed = document.getElementById('history-feed');
+      const empty = document.getElementById('history-empty');
+
+      const thisWeek = state.logs.filter(l => getDaysSince(l.date) <= 7).length;
+      document.getElementById('stat-this-week').textContent = thisWeek;
+      document.getElementById('stat-total-logs').textContent = state.logs.length;
+
+      if (state.logs.length === 0) {
+        feed.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      feed.innerHTML = state.logs.map(l => {
+        const lm = formatLastMade(l.date);
+        return `
+        <div class="bg-white rounded-2xl p-4 border border-cream-dark shadow-sm flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            ${l.photo ? `<img src="${l.photo}" alt="Plate check" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-cream-dark" />` : ''}
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg ${lm.cls}">${lm.label}</span>
+                <span class="text-xs font-medium text-charcoal-muted">${l.date}</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-charcoal cursor-pointer hover:text-sage-600" onclick="openDetailModal('${l.recipeId}')">${l.recipeTitle}</h4>
+              ${l.note ? `<p class="text-xs text-charcoal-light italic">“${l.note}”</p>` : ''}
+            </div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-xl bg-terra-50 text-terra-600 text-[11px] font-bold">${l.reaction || 'Made'}</span>
+        </div>`;
+      }).join('');
+    }
+
+    // Detail Modal & Smart Ingredient Adapter
+    function openDetailModal(id) {
+      const r = state.recipes.find(x => x.id === id);
+      if (!r) return;
+      state.currentRecipeId = id;
+      state.scaleFactor = 1;
+      state.anchorIndex = null;
+      state.anchorValue = null;
+      renderDetailModal();
+      document.getElementById('detail-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function setMultiplier(mult) {
+      if (!mult || isNaN(mult) || mult <= 0) return;
+      state.scaleFactor = mult;
+      state.anchorIndex = null;
+      state.anchorValue = null;
+      renderDetailModal();
+    }
+
+    function resetScale() {
+      state.scaleFactor = 1;
+      state.anchorIndex = null;
+      state.anchorValue = null;
+      document.getElementById('custom-mult-input').value = '';
+      renderDetailModal();
+    }
+
+    function startAnchorEdit(idx) {
+      const r = state.recipes.find(x => x.id === state.currentRecipeId);
+      if (!r) return;
+      const ing = r.ingredients[idx];
+      const currentScaled = Math.round(ing.qty * state.scaleFactor * 100) / 100;
+      const row = document.getElementById(`ing-row-${idx}`);
+      row.innerHTML = `
+        <div class="flex items-center justify-between gap-2 w-full py-1">
+          <span class="text-sm font-bold text-terra-600">${ing.name}</span>
+          <div class="flex items-center gap-1.5">
+            <input id="anchor-input-${idx}" type="number" step="any" min="0.01" value="${currentScaled}"
+              class="w-20 px-2.5 py-1.5 rounded-xl border-2 border-terra-500 text-sm font-bold text-center focus:outline-none" />
+            <span class="text-xs font-semibold text-charcoal-muted">${ing.unit}</span>
+            <button onclick="applyAnchorEdit(${idx})" class="px-3 py-1.5 rounded-xl bg-terra-500 text-white text-xs font-bold">Go</button>
+          </div>
+        </div>
+      `;
+      const inp = document.getElementById(`anchor-input-${idx}`);
+      inp.focus();
+      inp.select();
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') applyAnchorEdit(idx);
+      });
+    }
+
+    function applyAnchorEdit(idx) {
+      const r = state.recipes.find(x => x.id === state.currentRecipeId);
+      if (!r) return;
+      const val = parseFloat(document.getElementById(`anchor-input-${idx}`).value);
+      if (!val || val <= 0) {
+        renderDetailModal();
+        return;
+      }
+      const baseQty = r.ingredients[idx].qty;
+      state.scaleFactor = val / baseQty;
+      state.anchorIndex = idx;
+      state.anchorValue = val;
+      renderDetailModal();
+      showToast(`Scaled all ingredients to ${Math.round(state.scaleFactor * 100) / 100}x`);
+    }
+
+    function renderDetailModal() {
+      const r = state.recipes.find(x => x.id === state.currentRecipeId);
+      if (!r) return;
+
+      const lm = formatLastMade(r.lastMade);
+      document.getElementById('detail-meal-badge').textContent = r.mealType;
+      const lmBadge = document.getElementById('detail-last-made-badge');
+      lmBadge.textContent = `Last made: ${lm.label}`;
+      lmBadge.className = `px-2.5 py-1 rounded-xl text-xs font-semibold truncate ${lm.cls}`;
+
+      document.getElementById('detail-title').textContent = r.title;
+      const photoWrap = document.getElementById('detail-photo-wrapper');
+      if (r.photo) {
+        document.getElementById('detail-photo-img').src = r.photo;
+        photoWrap.classList.remove('hidden');
+      } else {
+        photoWrap.classList.add('hidden');
+      }
+      document.getElementById('detail-prep').textContent = r.prepTime;
+      document.getElementById('detail-servings').textContent = formatQty(r.servings * state.scaleFactor);
+      document.getElementById('detail-freezer-badge').classList.toggle('hidden', !r.freezerFriendly);
+
+      // Allergens
+      document.getElementById('detail-allergens').innerHTML = (r.allergens || []).length > 0
+        ? r.allergens.map(a => `<span class="px-2.5 py-1 rounded-xl bg-cream-dark text-charcoal-light text-xs font-semibold">Contains: ${a}</span>`).join('')
+        : `<span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold">Allergen-free</span>`;
+
+      // Stars
+      document.getElementById('detail-stars').innerHTML = Array.from({ length: 5 }, (_, i) => {
+        const starVal = i + 1;
+        const filled = starVal <= (r.rating || 0);
+        return `<button onclick="setDetailRating(${starVal})" class="p-1 active:scale-125 transition-transform">
+          <svg class="w-6 h-6 ${filled ? 'text-terra-500 fill-terra-500' : 'text-cream-dark fill-cream-dark'}" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </button>`;
+      }).join('');
+
+      // Mood tags
+      document.getElementById('detail-tags').innerHTML = MOOD_TAGS.map(tag => {
+        const active = (r.tags || []).includes(tag);
+        return `<button onclick="toggleDetailTag('${tag}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+          active ? 'bg-sage-500 text-white' : 'bg-cream-dark text-charcoal-light hover:bg-sage-50'
+        }">${tag}</button>`;
+      }).join('');
+
+      // Multiplier button states
+      document.querySelectorAll('.mult-btn').forEach(btn => {
+        const m = parseFloat(btn.dataset.mult);
+        const isActive = state.anchorIndex === null && Math.abs(state.scaleFactor - m) < 0.01;
+        btn.className = `mult-btn px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
+          isActive ? 'bg-sage-500 text-white' : 'bg-cream-dark text-charcoal hover:bg-sage-100'
+        }`;
+      });
+
+      const isScaled = Math.abs(state.scaleFactor - 1) > 0.01;
+      document.getElementById('reset-scale-btn').classList.toggle('hidden', !isScaled);
+
+      const banner = document.getElementById('scale-banner');
+      if (state.anchorIndex !== null) {
+        const anchorIng = r.ingredients[state.anchorIndex];
+        banner.classList.remove('hidden');
+        document.getElementById('scale-banner-text').textContent =
+          `Scaled to ${Math.round(state.scaleFactor * 100) / 100}x based on ${anchorIng.name} (${formatQty(state.anchorValue)} ${anchorIng.unit})`;
+      } else if (isScaled) {
+        banner.classList.remove('hidden');
+        document.getElementById('scale-banner-text').textContent =
+          `Batch scaled to ${Math.round(state.scaleFactor * 100) / 100}x original recipe`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Ingredients list (clickable to anchor!)
+      const availSet = getAvailableIngredientSet();
+      document.getElementById('detail-ingredients').innerHTML = (r.ingredients || []).map((ing, idx) => {
+        const scaled = ing.qty * state.scaleFactor;
+        const isAnchor = state.anchorIndex === idx;
+        const matched = availSet.size > 0 && isIngredientMatched(ing.name, availSet);
+        return `
+          <li id="ing-row-${idx}" onclick="startAnchorEdit(${idx})" class="py-3 px-2 -mx-2 rounded-xl flex items-center justify-between gap-2 cursor-pointer hover:bg-sage-50/70 transition-colors ${isAnchor ? 'bg-terra-50/70' : ''}">
+            <div class="min-w-0">
+              <span class="text-sm font-medium text-charcoal flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isAnchor ? 'bg-terra-500' : (matched ? 'bg-emerald-500' : 'bg-sage-400')}"></span>
+                <span>${ing.name}${ing.approx ? ' <span class="text-[10px] font-bold text-terra-600 bg-terra-50 px-1.5 py-0.5 rounded-md ml-0.5" title="Approximate amount">~ approx</span>' : ''}</span>
+                ${matched ? '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">In fridge</span>' : ''}
+                ${isAnchor ? '<span class="text-[10px] font-bold text-terra-600 bg-terra-100 px-1.5 py-0.5 rounded-md">Anchor</span>' : ''}
+              </span>
+              ${ing.note ? `<p class="text-[11px] text-charcoal-muted ml-3.5 mt-0.5">${ing.note}</p>` : ''}
+            </div>
+            <span class="shrink-0 text-sm font-extrabold ${isAnchor ? 'text-terra-600' : 'text-sage-700'} bg-cream px-2.5 py-1 rounded-xl border border-cream-dark">
+              ${ing.approx ? '~' : ''}${formatQty(scaled)} ${ing.unit}
+            </span>
+          </li>`;
+      }).join('');
+
+      // Steps
+      document.getElementById('detail-steps').innerHTML = (r.steps || []).map((s, i) => `
+        <li class="flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-sage-50 text-sage-700 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+          <span class="leading-relaxed">${s}</span>
+        </li>
+      `).join('');
+
+      // Notes
+      document.getElementById('detail-notes-input').value = r.notes || '';
+      document.getElementById('save-note-btn').classList.add('hidden');
+    }
+
+    async function setDetailRating(val) {
+      const r = state.recipes.find(x => x.id === state.currentRecipeId);
+      if (!r) return;
+      r.rating = val;
+      await persistRecipe(r);
+      renderDetailModal();
+      renderRecipes();
+      showToast(`Rated ${val}/5 stars!`);
+    }
+
+    async function toggleDetailTag(tag) {
+      const r = state.recipes.find(x => x.id === state.currentRecipeId);
+      if (!r) return;
+      r.tags = r.tags || [];
+      if (r.tags.includes(tag)) {
+        r.tags = r.tags.filter(t => t !== tag);
+      } else {
+        r.tags.push(tag);
+      }
+      await persistRecipe(r);
+      renderDetailModal();
+      renderRecipes();
+    }
+
+    async function saveInlineNote() {
+      const r = state.recipes.find(x => x.id === state.currentRecipeId);
+      if (!r) return;
+      r.notes = document.getElementById('detail-notes-input').value.trim();
+      await persistRecipe(r);
+      document.getElementById('save-note-btn').classList.add('hidden');
+      showToast('Kitchen note saved!');
+    }
+
+    // Add / Edit Recipe Form
+    function openRecipeForm(id) {
+      const isEdit = Boolean(id);
+      document.getElementById('form-modal-title').textContent = isEdit ? 'Edit Recipe' : 'Add New Recipe';
+      document.getElementById('form-recipe-id').value = id || '';
+      const list = document.getElementById('form-ingredients-list');
+      list.innerHTML = '';
+
+      if (isEdit) {
+        const r = state.recipes.find(x => x.id === id);
+        if (!r) return;
+        document.getElementById('form-title').value = r.title;
+        document.getElementById('form-meal-type').value = r.mealType;
+        document.getElementById('form-prep').value = r.prepTime;
+        document.getElementById('form-servings').value = r.servings;
+        document.getElementById('form-freezer').checked = Boolean(r.freezerFriendly);
+        document.getElementById('form-steps').value = (r.steps || []).join('\n');
+        document.getElementById('form-notes').value = r.notes || '';
+        state.formAllergens = [...(r.allergens || [])];
+        state.formPhoto = r.photo || null;
+        if (state.formPhoto) {
+          document.getElementById('form-photo-preview').src = state.formPhoto;
+          document.getElementById('form-photo-size').textContent = 'Saved photo';
+          document.getElementById('form-photo-empty').classList.add('hidden');
+          document.getElementById('form-photo-preview-wrap').classList.remove('hidden');
+        } else {
+          removeFormPhoto();
+        }
+        (r.ingredients || []).forEach(i => addIngredientRow(i));
+      } else {
+        document.getElementById('recipe-form').reset();
+        document.getElementById('form-prep').value = 15;
+        document.getElementById('form-servings').value = 4;
+        state.formAllergens = [];
+        removeFormPhoto();
+        addIngredientRow();
+        addIngredientRow();
+      }
+
+      renderFormAllergens();
+      document.getElementById('form-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function editCurrentRecipe() {
+      closeDetailModal();
+      openRecipeForm(state.currentRecipeId);
+    }
+
+    function closeRecipeForm() {
+      document.getElementById('form-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderFormAllergens() {
+      document.getElementById('form-allergens-chips').innerHTML = ALLERGENS.map(a => {
+        const active = state.formAllergens.includes(a);
+        return `<button type="button" onclick="toggleFormAllergen('${a}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+          active ? 'bg-terra-500 text-white' : 'bg-cream-dark text-charcoal-light'
+        }">${a}</button>`;
+      }).join('');
+    }
+
+    function toggleFormAllergen(a) {
+      if (state.formAllergens.includes(a)) {
+        state.formAllergens = state.formAllergens.filter(x => x !== a);
+      } else {
+        state.formAllergens.push(a);
+      }
+      renderFormAllergens();
+    }
+
+    function addIngredientRow(data = { name: '', qty: '', unit: 'g' }) {
+      const container = document.getElementById('form-ingredients-list');
+      const div = document.createElement('div');
+      div.className = 'flex items-center gap-2 ing-form-row';
+      div.innerHTML = `
+        <input type="text" placeholder="Ingredient" value="${data.name}" required class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-cream-dark text-sm ing-name focus:outline-none focus:border-sage-500" />
+        <input type="number" step="any" min="0.01" placeholder="Qty" value="${data.qty}" required class="w-16 px-2 py-2 rounded-xl border border-cream-dark text-sm text-center ing-qty focus:outline-none focus:border-sage-500" />
+        <select class="w-16 px-1 py-2 rounded-xl border border-cream-dark text-xs font-semibold ing-unit bg-cream">
+          ${['g', 'ml', 'pcs', 'tbsp', 'tsp'].map(u => `<option value="${u}" ${data.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+        </select>
+        <button type="button" onclick="removeIngredientRow(this)" class="p-1.5 text-charcoal-muted hover:text-red-500">✕</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function removeIngredientRow(btn) {
+      const rows = document.querySelectorAll('.ing-form-row');
+      if (rows.length <= 1) return;
+      btn.closest('.ing-form-row').remove();
+    }
+
+    async function saveRecipeForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-recipe-id').value || ('rec-' + Date.now());
+      const existing = state.recipes.find(x => x.id === id);
+
+      const ingredients = Array.from(document.querySelectorAll('.ing-form-row')).map(row => ({
+        name: row.querySelector('.ing-name').value.trim(),
+        qty: parseFloat(row.querySelector('.ing-qty').value) || 0,
+        unit: row.querySelector('.ing-unit').value
+      })).filter(i => i.name && i.qty > 0);
+
+      const steps = document.getElementById('form-steps').value
+        .split('\n').map(s => s.trim()).filter(Boolean);
+
+      const recipe = {
+        id,
+        title: document.getElementById('form-title').value.trim(),
+        mealType: document.getElementById('form-meal-type').value,
+        prepTime: parseInt(document.getElementById('form-prep').value, 10) || 15,
+        servings: parseInt(document.getElementById('form-servings').value, 10) || 4,
+        freezerFriendly: document.getElementById('form-freezer').checked,
+        allergens: [...state.formAllergens],
+        ingredients,
+        steps,
+        notes: document.getElementById('form-notes').value.trim(),
+        photo: state.formPhoto || null,
+        rating: existing ? existing.rating : 0,
+        tags: existing ? existing.tags : [],
+        lastMade: existing ? existing.lastMade : null
+      };
+
+      const idx = state.recipes.findIndex(x => x.id === id);
+      if (idx >= 0) state.recipes[idx] = recipe;
+      else state.recipes.unshift(recipe);
+
+      await persistRecipe(recipe);
+      closeRecipeForm();
+      renderRecipes();
+      showToast(existing ? 'Recipe updated!' : 'Recipe added to library!');
+    }
+
+    // Delete Recipe
+    function confirmDeleteCurrentRecipe() {
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    async function executeDeleteRecipe() {
+      const id = state.currentRecipeId;
+      state.recipes = state.recipes.filter(r => r.id !== id);
+      await removeRecipeFromDB(id);
+      document.getElementById('delete-modal').classList.add('hidden');
+      closeDetailModal();
+      renderRecipes();
+      showToast('Recipe deleted');
+    }
+
+    // Log Meal Modal
+    function openLogModal(recipeId) {
+      const r = state.recipes.find(x => x.id === recipeId);
+      if (!r) return;
+      state.logRecipeId = recipeId;
+      state.logReaction = 'Cleared Plate';
+      removeLogPhoto();
+      document.getElementById('log-recipe-title').textContent = r.title;
+      document.getElementById('log-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('log-note').value = '';
+      document.querySelectorAll('.log-react-btn').forEach(b => {
+        b.className = b.textContent === 'Cleared Plate'
+          ? 'log-react-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sage-500 text-white'
+          : 'log-react-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-dark text-charcoal';
+      });
+      document.getElementById('log-modal').classList.remove('hidden');
+    }
+
+    function closeLogModal() {
+      document.getElementById('log-modal').classList.add('hidden');
+    }
+
+    function selectLogReaction(btn, reaction) {
+      state.logReaction = reaction;
+      document.querySelectorAll('.log-react-btn').forEach(b => {
+        b.className = 'log-react-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-dark text-charcoal';
+      });
+      btn.className = 'log-react-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sage-500 text-white';
+    }
+
+    async function submitMealLog() {
+      const r = state.recipes.find(x => x.id === state.logRecipeId);
+      if (!r) return;
+      const date = document.getElementById('log-date').value || new Date().toISOString().split('T')[0];
+      const note = document.getElementById('log-note').value.trim();
+
+      const logEntry = {
+        id: 'log-' + Date.now(),
+        recipeId: r.id,
+        recipeTitle: r.title,
+        date,
+        reaction: state.logReaction,
+        note,
+        photo: state.logPhoto || null
+      };
+
+      state.logs.unshift(logEntry);
+      state.logs.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      if (!r.lastMade || date >= r.lastMade) {
+        r.lastMade = date;
+      }
+
+      await persistLog(logEntry);
+      await persistRecipe(r);
+
+      closeLogModal();
+      renderRecipes();
+      renderHistory();
+      if (state.currentRecipeId === r.id) renderDetailModal();
+      showToast('Meal logged!');
+    }
+
+    // Share & Print
+    function buildShareText(r) {
+      const scaleLabel = Math.abs(state.scaleFactor - 1) > 0.01 ? ` (Scaled ${Math.round(state.scaleFactor * 100) / 100}x)` : '';
+      const lines = [
+        `🍽️ ${r.title}${scaleLabel}`,
+        `⏱️ Prep: ${r.prepTime} min | Portions: ${formatQty(r.servings * state.scaleFactor)}`,
+        (r.allergens || []).length > 0 ? `⚠️ Allergens: ${r.allergens.join(', ')}` : `✅ Allergen-free`,
+        '',
+        'Ingredients:',
+        ...(r.ingredients || []).map(i => `• ${formatQty(i.qty * state.scaleFactor)} ${i.unit} ${i.name}`),
+        '',
+        'Steps:',
+        ...(r.steps || []).map((s, idx) => `${idx + 1}. ${s}`),
+      ];
+      if (r.notes) {
+        lines.push('', `📝 Toddler Notes: ${r.notes}`);
+      }
+      return lines.join('\n');
+    }
+
+    function openShareModal() {
+      const r = state.recipes.find(x => x.id === state.currentRecipeId);
+      if (!r) return;
+      document.getElementById('share-text-preview').value = buildShareText(r);
+      const wsBtn = document.getElementById('web-share-btn');
+      if (navigator.share) wsBtn.classList.remove('hidden');
+      else wsBtn.classList.add('hidden');
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    async function nativeShareRecipe() {
+      const r = state.recipes.find(x => x.id === state.currentRecipeId);
+      if (!r || !navigator.share) return;
+      try {
+        await navigator.share({ title: r.title, text: buildShareText(r) });
+      } catch (e) {}
+    }
+
+    function closeShareModal() {
+      document.getElementById('share-modal').classList.add('hidden');
+    }
+
+    function copyShareText() {
+      const ta = document.getElementById('share-text-preview');
+      ta.select();
+      document.execCommand('copy');
+      showToast('Copied for WhatsApp / SMS!');
+    }
+
+    function printRecipeCard() {
+      const r = state.recipes.find(x => x.id === state.currentRecipeId);
+      if (!r) return;
+      const printArea = document.getElementById('print-area');
+      const scaleLabel = Math.abs(state.scaleFactor - 1) > 0.01 ? ` (Scaled ${Math.round(state.scaleFactor * 100) / 100}x)` : '';
+      printArea.innerHTML = `
+        ${r.photo ? `<img src="${r.photo}" style="width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-bottom:14px;" />` : ''}
+        <h1 style="font-size:24px; font-weight:800; margin-bottom:4px;">${r.title}${scaleLabel}</h1>
+        <p style="font-size:13px; color:#555; margin-bottom:16px;">${r.mealType} • ${r.prepTime} min • ${formatQty(r.servings * state.scaleFactor)} portions • Allergens: ${(r.allergens || []).join(', ') || 'None'}</p>
+        <h2 style="font-size:15px; font-weight:700; margin-bottom:8px;">Ingredients</h2>
+        <ul style="margin-bottom:16px; padding-left:18px; font-size:14px;">
+          ${(r.ingredients || []).map(i => `<li style="margin-bottom:4px;"><strong>${formatQty(i.qty * state.scaleFactor)} ${i.unit}</strong> ${i.name}</li>`).join('')}
+        </ul>
+        <h2 style="font-size:15px; font-weight:700; margin-bottom:8px;">Steps</h2>
+        <ol style="margin-bottom:16px; padding-left:18px; font-size:14px;">
+          ${(r.steps || []).map(s => `<li style="margin-bottom:6px;">${s}</li>`).join('')}
+        </ol>
+        ${r.notes ? `<p style="font-size:13px; background:#f5f5f5; padding:10px; border-radius:8px;"><strong>Toddler Notes:</strong> ${r.notes}</p>` : ''}
+      `;
+      window.print();
+    }
+
+    // Data Export / Import
+    function openDataModal() {
+      document.getElementById('data-modal').classList.remove('hidden');
+    }
+    function closeDataModal() {
+      document.getElementById('data-modal').classList.add('hidden');
+    }
+    function exportRecipesJSON() {
+      const payload = JSON.stringify({ recipes: state.recipes, logs: state.logs }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `teo-eats-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!');
+    }
+    function importRecipesJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.recipes)) {
+            state.recipes = data.recipes;
+            for (const r of state.recipes) await persistRecipe(r);
+          }
+          if (Array.isArray(data.logs)) {
+            state.logs = data.logs;
+            for (const l of state.logs) await persistLog(l);
+          }
+          renderRecipes();
+          renderHistory();
+          closeDataModal();
+          showToast('Recipes imported successfully!');
+        } catch (err) {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ================= WHAT I HAVE: FRIDGE, RIMI PARSER & MATCHER =================
+    function normalizeIngredient(raw) {
+      let s = (raw || '').toLowerCase().trim()
+        .replace(/[\d.,]+\s*(g|kg|ml|l|pcs|gab|tk|tbsp|tsp|€|eur)\b/gi, '')
+        .replace(/\b(rimi smart|rimi|bio|organic|fresh|frozen|mini|baby|soft|mild|unsalted|whole|ripe|finely|grated|diced|rinsed|short)\b/gi, '')
+        .replace(/[()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (GROCERY_ALIASES[s]) return GROCERY_ALIASES[s];
+      for (const [lv, en] of Object.entries(GROCERY_ALIASES)) {
+        if (s.includes(lv)) return en;
+      }
+      return s;
+    }
+
+    function addFridgeItems(names) {
+      let added = 0;
+      names.forEach(raw => {
+        const clean = normalizeIngredient(raw);
+        if (!clean || clean.length < 2) return;
+        if (!state.fridgeItems.some(i => i.name === clean)) {
+          state.fridgeItems.push({ name: clean, useFirst: false });
+          added++;
+        }
+      });
+      if (added > 0) {
+        renderWhatIHave();
+        showToast(`Added ${added} ingredient${added > 1 ? 's' : ''}`);
+      }
+    }
+
+    function addFridgeFromText() {
+      const inp = document.getElementById('fridge-text-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      const parts = val.split(/,|\n|\band\b|\bun\b/i).map(s => s.trim()).filter(Boolean);
+      addFridgeItems(parts);
+      inp.value = '';
+    }
+
+    function toggleFridgeUseFirst(idx) {
+      state.fridgeItems[idx].useFirst = !state.fridgeItems[idx].useFirst;
+      renderWhatIHave();
+    }
+
+    function removeFridgeItem(idx) {
+      state.fridgeItems.splice(idx, 1);
+      renderWhatIHave();
+    }
+
+    function clearFridgeItems() {
+      state.fridgeItems = [];
+      state.aiIdeas = [];
+      document.getElementById('ai-ideas-container').classList.add('hidden');
+      renderWhatIHave();
+    }
+
+    function togglePantryStaple(item) {
+      if (state.activePantry.includes(item)) {
+        state.activePantry = state.activePantry.filter(x => x !== item);
+      } else {
+        state.activePantry.push(item);
+      }
+      renderWhatIHave();
+    }
+
+    function localParseRimiText(text) {
+      const lines = text.split(/\n|;/).map(l => l.trim()).filter(Boolean);
+      const found = [];
+      lines.forEach(line => {
+        if (/total|kopā|summa|depozīts|atlaide|promo|pv|card|karte|paldies/i.test(line)) return;
+        const cleaned = line
+          .replace(/[\d.,]+\s*€/g, '')
+          .replace(/€\s*[\d.,]+/g, '')
+          .replace(/\b\d{5,}\b/g, '')
+          .replace(/[\d.,]+\s*(kg|g|l|ml|gab|tk|pack|iepak)\b/gi, '')
+          .replace(/[-–—]/g, ' ')
+          .trim();
+        if (cleaned.length >= 2) found.push(cleaned);
+      });
+      return found;
+    }
+
+    async function callGeminiExtract(promptParts) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: promptParts }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: { type: "STRING" }
+          }
+        }
+      };
+      const resp = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error('API error');
+      const data = await resp.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return JSON.parse(text);
+    }
+
+    async function parseRimiTextInput() {
+      const raw = document.getElementById('rimi-paste-input').value.trim();
+      if (!raw) return showToast('Paste your Rimi order text first');
+      const btn = document.getElementById('rimi-parse-btn');
+      const status = document.getElementById('rimi-parse-status');
+      btn.disabled = true;
+      btn.textContent = 'Extracting...';
+      status.textContent = 'Cleaning receipt & translating items...';
+      try {
+        const items = await callGeminiExtract([
+          { text: `Extract ONLY clean generic English food ingredient names (e.g., "banana", "chicken breast", "milk", "zucchini") from this Rimi grocery order/receipt text. Strip brand names (like Rimi Smart), prices, deposit fees, discounts, SKU numbers, and pack sizes. Translate Latvian or Baltic grocery names to English.\n\nText:\n${raw}` }
+        ]);
+        addFridgeItems(items);
+        status.textContent = `Extracted ${items.length} ingredients via AI.`;
+      } catch (e) {
+        const fallback = localParseRimiText(raw);
+        addFridgeItems(fallback);
+        status.textContent = `Extracted ${fallback.length} items using offline parser.`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Extract Ingredients';
+      }
+    }
+
+    function handleRimiFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('rimi-paste-input').value = e.target.result;
+        parseRimiTextInput();
+      };
+      reader.readAsText(file);
+    }
+
+    async function handleRimiReceiptPhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('rimi-parse-status');
+      status.textContent = 'Reading receipt photo with AI...';
+      try {
+        const { dataUrl } = await compressImageFile(file, 1024, 0.8);
+        const base64 = dataUrl.split(',')[1];
+        const items = await callGeminiExtract([
+          { text: 'Extract ONLY clean generic English food ingredient names from this Rimi grocery receipt photo. Strip prices, discounts, deposit fees, pack weights, and brand names. Translate Latvian names to English.' },
+          { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+        ]);
+        addFridgeItems(items);
+        status.textContent = `Found ${items.length} ingredients from your receipt photo!`;
+      } catch (err) {
+        status.textContent = 'Could not read photo right now — try pasting the order text instead.';
+        showToast('Receipt photo parsing unavailable');
+      }
+    }
+
+    // Voice Input (Web Speech API)
+    let recognition = null;
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Voice input is not supported in this browser');
+        return;
+      }
+      if (recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      const status = document.getElementById('voice-status');
+      const btn = document.getElementById('voice-btn');
+      status.classList.remove('hidden');
+      btn.classList.add('ring-2', 'ring-terra-500');
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('fridge-text-input').value = transcript;
+        addFridgeFromText();
+      };
+      recognition.onerror = () => showToast('Voice capture failed');
+      recognition.onend = () => {
+        status.classList.add('hidden');
+        btn.classList.remove('ring-2', 'ring-terra-500');
+        recognition = null;
+      };
+      recognition.start();
+    }
+
+    function getAvailableIngredientSet() {
+      const set = new Set();
+      state.fridgeItems.forEach(i => set.add(i.name.toLowerCase()));
+      state.activePantry.forEach(p => set.add(p.toLowerCase()));
+      return set;
+    }
+
+    function isIngredientMatched(recipeIngName, availSet) {
+      const target = recipeIngName.toLowerCase();
+      for (const av of availSet) {
+        if (!av) continue;
+        const singular = av.endsWith('s') ? av.slice(0, -1) : av;
+        if (target.includes(av) || target.includes(singular) || av.includes(target)) return true;
+      }
+      return false;
+    }
+
+    function renderWhatIHave() {
+      // Pantry Staples
+      document.getElementById('pantry-staples-container').innerHTML = PANTRY_STAPLES.map(p => {
+        const active = state.activePantry.includes(p);
+        return `<button type="button" onclick="togglePantryStaple('${p}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+          active ? 'bg-sage-500 text-white' : 'bg-cream text-charcoal-light border border-cream-dark'
+        }">${active ? '✓ ' : ''}${p}</button>`;
+      }).join('');
+
+      // Active Fridge Chips
+      const sec = document.getElementById('active-fridge-section');
+      const clearBtn = document.getElementById('clear-fridge-btn');
+      if (state.fridgeItems.length > 0) {
+        sec.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+        document.getElementById('fridge-count').textContent = state.fridgeItems.length;
+        document.getElementById('fridge-chips-container').innerHTML = state.fridgeItems.map((item, idx) => `
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+            item.useFirst ? 'bg-terra-500 text-white border-terra-500' : 'bg-sage-50 text-sage-700 border-sage-200'
+          }">
+            <button type="button" onclick="toggleFridgeUseFirst(${idx})" title="Toggle Use First">${item.useFirst ? '🔥 ' : ''}${item.name}</button>
+            <button type="button" onclick="removeFridgeItem(${idx})" class="ml-1 opacity-75 hover:opacity-100">✕</button>
+          </div>
+        `).join('');
+      } else {
+        sec.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      }
+
+      // Meal Proposals
+      const availSet = getAvailableIngredientSet();
+      const useFirstSet = new Set(state.fridgeItems.filter(i => i.useFirst).map(i => i.name.toLowerCase()));
+
+      const scored = state.recipes.map(r => {
+        const ings = r.ingredients || [];
+        const matched = [];
+        const missing = [];
+        let useFirstHits = 0;
+        ings.forEach(i => {
+          if (isIngredientMatched(i.name, availSet)) {
+            matched.push(i.name);
+            for (const uf of useFirstSet) {
+              if (i.name.toLowerCase().includes(uf)) useFirstHits++;
+            }
+          } else {
+            missing.push(i.name);
+          }
+        });
+        const pct = ings.length ? Math.round((matched.length / ings.length) * 100) : 0;
+        return { recipe: r, matched, missing, pct, useFirstHits };
+      });
+
+      const sortProposals = (a, b) => (b.useFirstHits - a.useFirstHits) || (b.pct - a.pct);
+      const ready = scored.filter(s => s.missing.length === 0).sort(sortProposals);
+      const almost = scored.filter(s => s.missing.length > 0 && s.missing.length <= 2).sort(sortProposals);
+      const others = scored.filter(s => s.missing.length > 2).sort(sortProposals);
+
+      const renderGroup = (title, items, badgeCls) => {
+        if (items.length === 0) return '';
+        return `
+          <div class="space-y-3">
+            <h3 class="text-sm font-extrabold text-charcoal flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs ${badgeCls}">${items.length}</span>
+              ${title}
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${items.map(s => {
+                const r = s.recipe;
+                const lm = formatLastMade(r.lastMade);
+                return `
+                  <div class="bg-white rounded-3xl p-4 border border-cream-dark shadow-sm flex flex-col justify-between gap-3">
+                    <div onclick="openDetailModal('${r.id}')" class="cursor-pointer flex gap-3">
+                      ${r.photo
+                        ? `<img src="${r.photo}" class="w-20 h-20 rounded-2xl object-cover shrink-0 border border-cream-dark" />`
+                        : `<div class="w-20 h-20 rounded-2xl bg-sage-50 flex items-center justify-center text-2xl shrink-0">🥣</div>`
+                      }
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-[11px] font-bold text-sage-700">${s.matched.length}/${(r.ingredients || []).length} matched</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg ${lm.cls}">${lm.label}</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-charcoal leading-snug line-clamp-2">${r.title}</h4>
+                        <div class="text-[11px] text-charcoal-muted flex items-center gap-2">
+                          <span>⏱ ${r.prepTime}m</span>
+                          <span>⭐ ${r.rating || 0}/5</span>
+                          ${s.useFirstHits > 0 ? '<span class="text-terra-600 font-bold">🔥 Uses expiring</span>' : ''}
+                        </div>
+                      </div>
+                    </div>
+                    ${s.missing.length > 0 ? `
+                      <div class="pt-2 border-t border-cream-dark flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-semibold text-charcoal-muted mr-1">Missing:</span>
+                        ${s.missing.map(m => `
+                          <button type="button" onclick="addToShoppingList('${m.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-terra-50 hover:bg-terra-500 text-terra-600 hover:text-white text-[11px] font-bold transition-colors">
+                            + ${m}
+                          </button>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>`;
+      };
+
+      document.getElementById('proposals-container').innerHTML =
+        renderGroup('Ready to Cook', ready, 'bg-emerald-100 text-emerald-800') +
+        renderGroup('Almost There (Missing 1–2 items)', almost, 'bg-terra-100 text-terra-700') +
+        renderGroup('Other Matches', others, 'bg-cream-dark text-charcoal-light');
+    }
+
+    // AI Bonus Idea Generator
+    async function generateAIIdeas() {
+      const all = [...state.fridgeItems.map(i => i.name), ...state.activePantry];
+      if (all.length === 0) return showToast('Add a few ingredients first!');
+      const btn = document.getElementById('ai-idea-btn');
+      const box = document.getElementById('ai-ideas-container');
+      btn.disabled = true;
+      btn.textContent = 'Thinking...';
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{
+            parts: [{
+              text: `Propose 2 quick, low-salt, choking-safe toddler meal ideas (for a 22-month-old) using these ingredients: ${all.join(', ')}. Include metric units.`
+            }]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  title: { type: "STRING" },
+                  mealType: { type: "STRING" },
+                  prepTime: { type: "INTEGER" },
+                  ingredients: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: {
+                        name: { type: "STRING" },
+                        qty: { type: "NUMBER" },
+                        unit: { type: "STRING" }
+                      }
+                    }
+                  },
+                  steps: { type: "ARRAY", items: { type: "STRING" } },
+                  notes: { type: "STRING" }
+                }
+              }
+            }
+          }
+        };
+        const resp = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!resp.ok) throw new Error('API error');
+        const data = await resp.json();
+        const ideas = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
+        state.aiIdeas = ideas;
+        box.classList.remove('hidden');
+        box.innerHTML = ideas.map((idea, idx) => `
+          <div class="bg-white rounded-2xl p-4 border border-sage-200 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-charcoal">${idea.title}</h4>
+                <p class="text-xs text-charcoal-muted">${idea.mealType} • ${idea.prepTime} min</p>
+              </div>
+              <button type="button" onclick="saveAIIdeaAsRecipe(${idx})" class="shrink-0 px-3 py-1.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold">
+                + Save to My Recipes
+              </button>
+            </div>
+            <p class="text-xs text-charcoal-light"><strong>Ingredients:</strong> ${(idea.ingredients || []).map(i => `${i.qty} ${i.unit} ${i.name}`).join(', ')}</p>
+            <p class="text-xs text-charcoal-muted italic">${idea.notes || ''}</p>
+          </div>
+        `).join('');
+      } catch (e) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="p-3 rounded-xl bg-white text-xs text-terra-600 font-semibold">AI idea generator is temporarily unavailable. Try the matched recipes below!</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✨</span> Create a New Toddler Meal';
+      }
+    }
+
+    async function saveAIIdeaAsRecipe(idx) {
+      const idea = state.aiIdeas[idx];
+      if (!idea) return;
+      const recipe = {
+        id: 'rec-ai-' + Date.now(),
+        title: idea.title,
+        mealType: ['Breakfast', 'Lunch', 'Dinner', 'Snack'].includes(idea.mealType) ? idea.mealType : 'Dinner',
+        prepTime: idea.prepTime || 15,
+        servings: 3,
+        freezerFriendly: false,
+        allergens: [],
+        ingredients: idea.ingredients || [],
+        steps: idea.steps || [],
+        notes: idea.notes || 'Created with AI idea generator.',
+        rating: 0,
+        tags: [],
+        lastMade: null,
+        photo: null
+      };
+      state.recipes.unshift(recipe);
+      await persistRecipe(recipe);
+      renderRecipes();
+      renderWhatIHave();
+      showToast('Saved to your Recipe Library!');
+    }
+
+    // ================= SHOPPING LIST DRAWER =================
+    function renderShoppingList() {
+      const badge = document.getElementById('shopping-badge');
+      const uncheckedCount = state.shoppingList.filter(i => !i.checked).length;
+      if (uncheckedCount > 0) {
+        badge.textContent = uncheckedCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const ul = document.getElementById('shopping-list-items');
+      if (state.shoppingList.length === 0) {
+        ul.innerHTML = `<li class="text-center text-xs text-charcoal-muted py-10">No missing items yet.<br>Add them from "Almost There" recipes!</li>`;
+        return;
+      }
+      ul.innerHTML = state.shoppingList.map((item, idx) => `
+        <li class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-cream-dark">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingItem(${idx})" class="w-4 h-4 rounded accent-sage-500 cursor-pointer" />
+          <span class="flex-1 text-sm font-medium ${item.checked ? 'line-through text-charcoal-muted' : 'text-charcoal'}">${item.text}</span>
+        </li>
+      `).join('');
+    }
+
+    function openShoppingDrawer() {
+      renderShoppingList();
+      document.getElementById('shopping-drawer').classList.remove('hidden');
+    }
+    function closeShoppingDrawer() {
+      document.getElementById('shopping-drawer').classList.add('hidden');
+    }
+    function addToShoppingList(text) {
+      if (!state.shoppingList.some(i => i.text.toLowerCase() === text.toLowerCase())) {
+        state.shoppingList.push({ text, checked: false });
+        renderShoppingList();
+        showToast(`Added "${text}" to Shopping List`);
+      } else {
+        showToast('Already on your Shopping List');
+      }
+    }
+    function addManualShoppingItem() {
+      const inp = document.getElementById('shopping-add-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      addToShoppingList(val);
+      inp.value = '';
+    }
+    function toggleShoppingItem(idx) {
+      state.shoppingList[idx].checked = !state.shoppingList[idx].checked;
+      renderShoppingList();
+    }
+    function copyShoppingList() {
+      if (state.shoppingList.length === 0) return showToast('Shopping list is empty');
+      const text = '🛒 Teo Eats Shopping List:\n' + state.shoppingList.map(i => `${i.checked ? '[x]' : '[ ]'} ${i.text}`).join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Shopping list copied!');
+    }
+    function clearShoppingList() {
+      state.shoppingList = [];
+      renderShoppingList();
+      showToast('Shopping list cleared');
+    }
+
+    // Initial Boot
+    renderFilterChips();
+    renderRecipes();
+    renderHistory();
+    renderShoppingList();
+    initFirebase();
+  </script>
+</body>
+</html>
