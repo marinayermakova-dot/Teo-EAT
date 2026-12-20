@@ -183,7 +183,7 @@
             class="w-full sm:w-auto px-4 py-3.5 rounded-2xl bg-white border border-cream-dark text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage-500/30 shadow-sm cursor-pointer"
           >
             <option value="lastMadeOldest">Sort: Needs Repeating</option>
-            <option value="lastMadeNewest">Sort: Made Recently</option>
+            <option value="lastMadeNewest" selected>Sort: Made Recently</option>
             <option value="ratingDesc">Sort: Top Rated</option>
             <option value="prepAsc">Sort: Quickest First</option>
           </select>
@@ -794,6 +794,19 @@
         <button onclick="document.getElementById('delete-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-cream-dark text-charcoal font-bold text-sm">Cancel</button>
         <button onclick="executeDeleteRecipe()" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm">Delete</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= PRINT-ONLY FRIDGE CARD AREA ================= -->
+  <div id="print-area" class="hidden p-6"></div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-2xl bg-charcoal text-white text-xs font-bold shadow-xl flex items-center gap-2 no-print animate-fade-in-up">
+    <span class="w-2 h-2 rounded-full bg-sage-200"></span>
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <script>
     // Shared helpers (deep clone, local ISO date, escaping, whole-word matching)
     const cloneData = (val) => JSON.parse(JSON.stringify(val));
 
@@ -845,11 +858,69 @@
       { id: 'NotRecent', label: 'Not Made Recently' },
     ];
 
-    // Helper for relative dates in sample data
-    const daysAgoISO = (days) => {
-      const d = new Date();
-      d.setDate(d.getDate() - days);
-      return d.toISOString().split('T')[0];
+    const ALLERGENS = ['Dairy', 'Eggs', 'Gluten', 'Oats', 'Nuts', 'Peanuts', 'Soy', 'Fish', 'Sesame'];
+
+    const MOOD_TAGS = [
+      'All-Time Favorite',
+      'Cleared Plate',
+      'No Added Sugar',
+      'Finger Food',
+      'Freezer-Friendly',
+      'One-Pot',
+      'High Protein',
+      'Quick',
+      'Comfort Food',
+      'No Salt Toddler Option'
+    ];
+
+    const PANTRY_STAPLES = [
+      'water or low-sodium broth',
+      'olive oil or butter',
+      'oats',
+      'manna (semolina)',
+      'flour',
+      'eggs',
+      'milk',
+      'garlic',
+      'cinnamon'
+    ];
+
+    const GROCERY_ALIASES = {
+      'banāni': 'banana', 'banani': 'banana', 'banāns': 'banana', 'бананы': 'banana', 'банан': 'banana',
+      'auzas': 'oats', 'auzu pārslas': 'oats', 'auzu parslas': 'oats', 'овсянка': 'oats', 'овсяные хлопья': 'oats', 'oat': 'oats',
+      'biezpiens': 'biezpiens', 'творог': 'biezpiens', 'cottage cheese': 'biezpiens', 'farmer curd': 'biezpiens', 'curd': 'biezpiens',
+      'manna': 'manna', 'mannas putraimi': 'manna', 'semolina': 'manna', 'манка': 'manna',
+      'mellenes': 'blueberries', 'mellene': 'blueberries', 'черника': 'blueberries', 'голубика': 'blueberries', 'blueberry': 'blueberries',
+      'burkāni': 'carrot', 'burkani': 'carrot', 'burkāns': 'carrot', 'морковь': 'carrot', 'carrots': 'carrot',
+      'sīpoli': 'onion', 'sipoli': 'onion', 'sīpols': 'onion', 'лук': 'onion', 'onions': 'onion',
+      'kartupeļi': 'potato', 'kartupeli': 'potato', 'kartupelis': 'potato', 'картошка': 'potato', 'картофель': 'potato', 'potatoes': 'potato',
+      'vistas fileja': 'chicken breast', 'vista': 'chicken', 'vistas krūtiņa': 'chicken breast', 'курица': 'chicken', 'куриная грудка': 'chicken breast',
+      'piens': 'milk', 'молоко': 'milk',
+      'olas': 'egg', 'ola': 'egg', 'яйца': 'egg', 'eggs': 'egg',
+      'sviests': 'butter', 'масло': 'butter',
+      'olīveļļa': 'olive oil', 'olivella': 'olive oil', 'eļļa': 'oil', 'оливковое масло': 'olive oil',
+      'ūdens': 'water', 'udens': 'water', 'вода': 'water', 'buljons': 'broth', 'бульон': 'broth',
+      'kabacis': 'zucchini', 'kabači': 'zucchini', 'цукини': 'zucchini', 'кабачок': 'zucchini',
+      'brokoļi': 'broccoli', 'brokoli': 'broccoli', 'брокколи': 'broccoli',
+      'āboli': 'apple', 'aboli': 'apple', 'ābols': 'apple', 'яблоко': 'apple', 'яблоки': 'apple',
+      'bumbieri': 'pear', 'груша': 'pear',
+      'avokado': 'avocado', 'авокадо': 'avocado',
+      'siers': 'cheese', 'сыр': 'cheese',
+      'jogurts': 'yogurt', 'йогурт': 'yogurt',
+      'kefīrs': 'kefir', 'кефир': 'kefir',
+      'krējums': 'sour cream', 'сметана': 'sour cream',
+      'milti': 'flour', 'мука': 'flour',
+      'rīsi': 'rice', 'рис': 'rice',
+      'makaroni': 'pasta', 'макароны': 'pasta',
+      'griķi': 'buckwheat', 'гречка': 'buckwheat',
+      'tomāti': 'tomato', 'tomāts': 'tomato', 'помидоры': 'tomato',
+      'gurķi': 'cucumber', 'gurķis': 'cucumber', 'огурец': 'cucumber',
+      'ķiploki': 'garlic', 'kiploki': 'garlic', 'чеснок': 'garlic',
+      'zivis': 'fish', 'lasis': 'salmon', 'рыба': 'fish', 'лосось': 'salmon',
+      'liellops': 'beef', 'tītara fileja': 'turkey', 'cūkgaļa': 'pork', 'индейка': 'turkey',
+      'avenes': 'raspberries', 'zemenes': 'strawberries', 'малина': 'raspberries', 'клубника': 'strawberries',
+      'ķirbis': 'pumpkin', 'тыква': 'pumpkin',
+      'saldais kartupelis': 'sweet potato', 'batāte': 'sweet potato'
     };
 
     // User's Exact 3 Recipes Made This Week
@@ -944,6 +1015,8 @@
     ];
 
     // App State
+    const STORAGE_KEY = 'teo_eat_data_v1';
+
     let state = {
       recipes: cloneData(SAMPLE_RECIPES),
       logs: cloneData(SAMPLE_LOGS),
@@ -965,10 +1038,44 @@
       shoppingList: [], // { text: string, checked: boolean }
       aiIdeas: [],
       firebaseEnabled: false,
+      localStorageEnabled: false,
       db: null,
       userId: null,
       appId: typeof __app_id !== 'undefined' ? __app_id : 'tinybites-app'
     };
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state.localStorageEnabled = true;
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.recipes)) state.recipes = parsed.recipes;
+        if (parsed && Array.isArray(parsed.logs)) state.logs = parsed.logs;
+        if (parsed && Array.isArray(parsed.fridgeItems)) state.fridgeItems = parsed.fridgeItems;
+        if (parsed && Array.isArray(parsed.activePantry)) state.activePantry = parsed.activePantry;
+        if (parsed && Array.isArray(parsed.shoppingList)) state.shoppingList = parsed.shoppingList;
+      } catch (e) {
+        state.localStorageEnabled = false;
+      }
+    }
+
+    function saveLocalState() {
+      if (state.firebaseEnabled) return;
+      try {
+        const payload = {
+          recipes: state.recipes,
+          logs: state.logs,
+          fridgeItems: state.fridgeItems,
+          activePantry: state.activePantry,
+          shoppingList: state.shoppingList
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        state.localStorageEnabled = true;
+      } catch (e) {
+        showToast('Browser storage full — try removing large photos or export JSON');
+      }
+    }
 
     // Expose functions globally for inline HTML handlers
     Object.assign(window, {
@@ -993,21 +1100,30 @@
       get: () => state.currentRecipeId
     });
 
-    // Initialize Firebase gracefully (if config exists)
+    // Dynamic DB refs when Firebase is configured
+    let fbFirestore = null;
+
+    // Initialize Firebase gracefully (only if config exists)
     async function initFirebase() {
       try {
         if (typeof __firebase_config === 'undefined' || !__firebase_config) {
           throw new Error('No Firebase config provided');
         }
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]);
+        fbFirestore = fsMod;
         const config = JSON.parse(__firebase_config);
-        const app = initializeApp(config);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+        const app = appMod.initializeApp(config);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
+          await authMod.signInWithCustomToken(auth, __initial_auth_token);
         } else {
-          await signInAnonymously(auth);
+          await authMod.signInAnonymously(auth);
         }
 
         const user = auth.currentUser;
@@ -1019,19 +1135,18 @@
 
         document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
         document.getElementById('sync-label').textContent = 'Synced';
-        document.getElementById('sync-status-box').innerHTML = `<strong>Cloud Sync Active</strong><br>Your recipes and meal logs are saved automatically.<br><span class="text-[11px] opacity-75">User ID: ${user.uid}</span>`;
+        document.getElementById('sync-status-box').innerHTML = `<strong>Cloud Sync Active</strong><br>Your recipes and meal logs are saved automatically.<br><span class="text-[11px] opacity-75">User ID: ${escapeHtml(user.uid)}</span>`;
 
-        const recipesCol = collection(db, 'artifacts', state.appId, 'users', user.uid, 'recipes');
-        const logsCol = collection(db, 'artifacts', state.appId, 'users', user.uid, 'logs');
+        const recipesCol = fsMod.collection(db, 'artifacts', state.appId, 'users', user.uid, 'recipes');
+        const logsCol = fsMod.collection(db, 'artifacts', state.appId, 'users', user.uid, 'logs');
         let seededRecipes = false;
         let seededLogs = false;
 
-        onSnapshot(recipesCol, (snap) => {
+        fsMod.onSnapshot(recipesCol, (snap) => {
           if (snap.empty) {
             if (!seededRecipes) {
               seededRecipes = true;
-              // Seed sample recipes once into Firestore
-              cloneData(SAMPLE_RECIPES).forEach(r => setDoc(doc(recipesCol, r.id), r).catch(() => {}));
+              cloneData(SAMPLE_RECIPES).forEach(r => fsMod.setDoc(fsMod.doc(recipesCol, r.id), r).catch(() => {}));
             } else {
               state.recipes = [];
               renderRecipes();
@@ -1048,11 +1163,11 @@
           }
         }, () => {});
 
-        onSnapshot(logsCol, (snap) => {
+        fsMod.onSnapshot(logsCol, (snap) => {
           if (snap.empty) {
             if (!seededLogs) {
               seededLogs = true;
-              cloneData(SAMPLE_LOGS).forEach(l => setDoc(doc(logsCol, l.id), l).catch(() => {}));
+              cloneData(SAMPLE_LOGS).forEach(l => fsMod.setDoc(fsMod.doc(logsCol, l.id), l).catch(() => {}));
             } else {
               state.logs = [];
               renderHistory();
@@ -1064,10 +1179,59 @@
           }
         }, () => {});
       } catch (err) {
-        // Fallback to local in-memory demo seamlessly
+        // Fallback seamlessly to local browser storage
         state.firebaseEnabled = false;
-        document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-terra-500';
-        document.getElementById('sync-label').textContent = 'Local Demo';
+        if (state.localStorageEnabled) {
+          document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-sage-500';
+          document.getElementById('sync-label').textContent = 'Saved Locally';
+          document.getElementById('sync-status-box').innerHTML = '<strong>Saved on This Device</strong><br>All recipes, ratings, photos, meal logs, and shopping items save automatically in this browser. Use <strong>Export JSON</strong> below to back up or move them to another device.';
+        } else {
+          document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-terra-500';
+          document.getElementById('sync-label').textContent = 'Local Demo';
+        }
+      }
+    }
+
+    async function restoreDefaultWeekRecipes() {
+      state.recipes = cloneData(SAMPLE_RECIPES);
+      state.logs = cloneData(SAMPLE_LOGS);
+      saveLocalState();
+      for (const r of state.recipes) await persistRecipe(r);
+      for (const l of state.logs) await persistLog(l);
+      renderRecipes();
+      renderHistory();
+      if (state.activeTab === 'whatihave') renderWhatIHave();
+      closeDataModal();
+      showToast('Restored your 3 recipes made this week!');
+    }
+
+    async function persistRecipe(recipe) {
+      if (state.firebaseEnabled && state.db && state.userId && fbFirestore) {
+        try {
+          await fbFirestore.setDoc(fbFirestore.doc(state.db, 'artifacts', state.appId, 'users', state.userId, 'recipes', recipe.id), recipe);
+        } catch (e) { console.error(e); }
+      } else {
+        saveLocalState();
+      }
+    }
+
+    async function removeRecipeFromDB(id) {
+      if (state.firebaseEnabled && state.db && state.userId && fbFirestore) {
+        try {
+          await fbFirestore.deleteDoc(fbFirestore.doc(state.db, 'artifacts', state.appId, 'users', state.userId, 'recipes', id));
+        } catch (e) { console.error(e); }
+      } else {
+        saveLocalState();
+      }
+    }
+
+    async function persistLog(log) {
+      if (state.firebaseEnabled && state.db && state.userId && fbFirestore) {
+        try {
+          await fbFirestore.setDoc(fbFirestore.doc(state.db, 'artifacts', state.appId, 'users', state.userId, 'logs', log.id), log);
+        } catch (e) { console.error(e); }
+      } else {
+        saveLocalState();
       }
     }
 
@@ -1583,9 +1747,9 @@
       // Mood tags
       document.getElementById('detail-tags').innerHTML = MOOD_TAGS.map(tag => {
         const active = (r.tags || []).includes(tag);
-        return `<button onclick="toggleDetailTag('${tag}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+        return `<button data-tag="${escapeHtml(tag)}" onclick="toggleDetailTag(this.dataset.tag)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
           active ? 'bg-sage-500 text-white' : 'bg-cream-dark text-charcoal-light hover:bg-sage-50'
-        }">${tag}</button>`;
+        }">${escapeHtml(tag)}</button>`;
       }).join('');
 
       // Multiplier button states
@@ -1741,6 +1905,21 @@
     function renderFormAllergens() {
       document.getElementById('form-allergens-chips').innerHTML = ALLERGENS.map(a => {
         const active = state.formAllergens.includes(a);
+        return `<button type="button" data-allergen="${escapeHtml(a)}" onclick="toggleFormAllergen(this.dataset.allergen)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+          active ? 'bg-terra-500 text-white' : 'bg-cream-dark text-charcoal-light hover:bg-terra-50'
+        }">${escapeHtml(a)}</button>`;
+      }).join('');
+    }
+
+    function toggleFormAllergen(allergen) {
+      if (state.formAllergens.includes(allergen)) {
+        state.formAllergens = state.formAllergens.filter(a => a !== allergen);
+      } else {
+        state.formAllergens.push(allergen);
+      }
+      renderFormAllergens();
+    }
+
     function addIngredientRow(data = { name: '', qty: '', unit: 'g', note: '', approx: false }) {
       const container = document.getElementById('form-ingredients-list');
       const div = document.createElement('div');
@@ -2007,6 +2186,7 @@
             state.logs = data.logs;
             for (const l of state.logs) await persistLog(l);
           }
+          saveLocalState();
           renderRecipes();
           renderHistory();
           if (state.activeTab === 'whatihave') renderWhatIHave();
@@ -2053,6 +2233,7 @@
         }
       });
       if (added > 0) {
+        saveLocalState();
         renderWhatIHave();
         showToast(`Added ${added} ingredient${added > 1 ? 's' : ''}`);
       }
@@ -2069,6 +2250,31 @@
 
     function toggleFridgeUseFirst(idx) {
       state.fridgeItems[idx].useFirst = !state.fridgeItems[idx].useFirst;
+      saveLocalState();
+      renderWhatIHave();
+    }
+
+    function removeFridgeItem(idx) {
+      state.fridgeItems.splice(idx, 1);
+      saveLocalState();
+      renderWhatIHave();
+    }
+
+    function clearFridgeItems() {
+      state.fridgeItems = [];
+      state.aiIdeas = [];
+      saveLocalState();
+      document.getElementById('ai-ideas-container').classList.add('hidden');
+      renderWhatIHave();
+    }
+
+    function togglePantryStaple(item) {
+      if (state.activePantry.includes(item)) {
+        state.activePantry = state.activePantry.filter(x => x !== item);
+      } else {
+        state.activePantry.push(item);
+      }
+      saveLocalState();
       renderWhatIHave();
     }
 
@@ -2259,9 +2465,9 @@
       // Pantry Staples
       document.getElementById('pantry-staples-container').innerHTML = PANTRY_STAPLES.map(p => {
         const active = state.activePantry.includes(p);
-        return `<button type="button" onclick="togglePantryStaple('${p}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+        return `<button type="button" data-pantry="${escapeHtml(p)}" onclick="togglePantryStaple(this.dataset.pantry)" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
           active ? 'bg-sage-500 text-white' : 'bg-cream text-charcoal-light border border-cream-dark'
-        }">${active ? '✓ ' : ''}${p}</button>`;
+        }">${active ? '✓ ' : ''}${escapeHtml(p)}</button>`;
       }).join('');
 
       // Active Fridge Chips
@@ -2297,7 +2503,7 @@
           if (isIngredientMatched(i.name, availSet)) {
             matched.push(i.name);
             for (const uf of useFirstSet) {
-              if (i.name.toLowerCase().includes(uf)) useFirstHits++;
+              if (isIngredientMatched(i.name, new Set([uf]))) useFirstHits++;
             }
           } else {
             missing.push(i.name);
@@ -2502,6 +2708,7 @@
     function addToShoppingList(text) {
       if (!state.shoppingList.some(i => i.text.toLowerCase() === text.toLowerCase())) {
         state.shoppingList.push({ text, checked: false });
+        saveLocalState();
         renderShoppingList();
         showToast(`Added "${text}" to Shopping List`);
       } else {
@@ -2517,6 +2724,7 @@
     }
     function toggleShoppingItem(idx) {
       state.shoppingList[idx].checked = !state.shoppingList[idx].checked;
+      saveLocalState();
       renderShoppingList();
     }
     function copyShoppingList() {
@@ -2537,11 +2745,14 @@
     }
     function clearShoppingList() {
       state.shoppingList = [];
+      saveLocalState();
       renderShoppingList();
       showToast('Shopping list cleared');
     }
 
     // Initial Boot
+    loadLocalState();
+    document.getElementById('sort-select').value = state.sort;
     renderFilterChips();
     renderRecipes();
     renderHistory();
