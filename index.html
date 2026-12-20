@@ -101,6 +101,12 @@
 </head>
 <body class="min-h-screen flex flex-col pb-24 md:pb-10">
 
+  <!-- Runtime Error Banner (only appears if a JS error occurs) -->
+  <div id="js-error-banner" class="hidden fixed top-0 left-0 right-0 z-[100] bg-red-600 text-white text-xs font-semibold px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg no-print">
+    <span id="js-error-text" class="truncate"></span>
+    <button type="button" onclick="this.parentElement.classList.add('hidden')" class="px-2 py-1 rounded bg-white/20 hover:bg-white/30 shrink-0">Dismiss</button>
+  </div>
+
   <!-- Desktop & Mobile Top Header -->
   <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-cream-dark no-print">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -117,22 +123,22 @@
         </div>
         <div>
           <h1 class="text-lg font-extrabold tracking-tight text-charcoal leading-tight">Teo EAT</h1>
-          <p class="text-[11px] font-medium text-charcoal-muted leading-none">Toddler Kitchen • 22m</p>
+          <p class="text-[11px] font-medium text-charcoal-muted leading-none">Toddler Kitchen • 22m • v2.2</p>
         </div>
       </div>
 
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-1 bg-cream-dark/70 p-1 rounded-2xl">
-        <button id="nav-desktop-recipes" onclick="switchTab('recipes')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-sage-600 shadow-sm">
+        <button id="nav-desktop-recipes" type="button" onclick="switchTab('recipes')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-sage-600 shadow-sm">
           Recipes
         </button>
-        <button id="nav-desktop-whatihave" onclick="switchTab('whatihave')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal">
+        <button id="nav-desktop-whatihave" type="button" onclick="switchTab('whatihave')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal">
           What I Have
         </button>
-        <button id="nav-desktop-history" onclick="switchTab('history')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal">
+        <button id="nav-desktop-history" type="button" onclick="switchTab('history')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal">
           Meal Log
         </button>
-        <button id="nav-desktop-add" onclick="openRecipeForm(null)" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-sage-500 text-white hover:bg-sage-600 ml-1 flex items-center gap-1.5">
+        <button id="nav-desktop-add" type="button" onclick="openRecipeForm(null)" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-sage-500 text-white hover:bg-sage-600 ml-1 flex items-center gap-1.5">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           Add Recipe
         </button>
@@ -140,11 +146,11 @@
 
       <!-- Workspace / Sync Status & Shopping List -->
       <div class="flex items-center gap-2">
-        <button onclick="openShoppingDrawer()" title="Shopping List" class="relative p-2.5 rounded-xl bg-white border border-cream-dark text-charcoal-light hover:text-terra-600 hover:border-terra-200 transition-colors flex items-center gap-1.5 text-xs font-semibold">
+        <button type="button" onclick="openShoppingDrawer()" title="Shopping List" class="relative p-2.5 rounded-xl bg-white border border-cream-dark text-charcoal-light hover:text-terra-600 hover:border-terra-200 transition-colors flex items-center gap-1.5 text-xs font-semibold">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
           <span id="shopping-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-terra-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
         </button>
-        <button onclick="openDataModal()" title="Backup & Family Space" class="p-2.5 rounded-xl bg-white border border-cream-dark text-charcoal-light hover:text-sage-600 hover:border-sage-200 transition-colors flex items-center gap-1.5 text-xs font-semibold">
+        <button type="button" onclick="openDataModal()" title="Backup & Family Space" class="p-2.5 rounded-xl bg-white border border-cream-dark text-charcoal-light hover:text-sage-600 hover:border-sage-200 transition-colors flex items-center gap-1.5 text-xs font-semibold">
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-sage-500"></span>
           <span class="hidden sm:inline" id="sync-label">Local Demo</span>
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -170,7 +176,7 @@
             class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white border border-cream-dark text-sm font-medium text-charcoal placeholder-charcoal-muted focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 shadow-sm transition-all"
             oninput="handleSearch(this.value)"
           />
-          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 text-charcoal-muted hover:text-charcoal rounded-full">
+          <button id="clear-search-btn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 text-charcoal-muted hover:text-charcoal rounded-full">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
@@ -208,7 +214,7 @@
 
       <!-- Recipe Cards Grid -->
       <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-6">
-        <!-- Populated by JS -->
+        <p class="col-span-full text-center text-sm text-charcoal-muted py-10">Loading recipes… If this message stays visible, make sure the full <code>index.html</code> file was uploaded.</p>
       </div>
 
       <!-- Empty State -->
@@ -216,7 +222,7 @@
         <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-cream-dark flex items-center justify-center text-3xl">🥣</div>
         <h3 class="text-lg font-bold text-charcoal">No matching recipes</h3>
         <p class="text-sm text-charcoal-muted mt-1 mb-5">Try clearing your search or adding a new family favorite.</p>
-        <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-sage-50 text-sage-700 font-semibold text-sm hover:bg-sage-100 transition-colors">
+        <button type="button" onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-sage-50 text-sage-700 font-semibold text-sm hover:bg-sage-100 transition-colors">
           Reset Filters
         </button>
       </div>
@@ -232,7 +238,7 @@
           </h2>
           <p class="text-sm text-charcoal-light mt-0.5">Import a Rimi order/receipt, type, or say what's in your fridge to find matching toddler meals.</p>
         </div>
-        <button onclick="clearFridgeItems()" id="clear-fridge-btn" class="hidden shrink-0 px-3.5 py-2 rounded-xl bg-terra-50 text-terra-600 text-xs font-bold hover:bg-terra-100 transition-colors">
+        <button type="button" onclick="clearFridgeItems()" id="clear-fridge-btn" class="hidden shrink-0 px-3.5 py-2 rounded-xl bg-terra-50 text-terra-600 text-xs font-bold hover:bg-terra-100 transition-colors">
           Clear list
         </button>
       </div>
@@ -322,7 +328,7 @@
             <h3 class="text-sm font-extrabold text-charcoal">Need a fresh idea?</h3>
             <p class="text-xs text-charcoal-light">Generate 1–2 quick, low-salt, choking-safe toddler meals (~22m) from your active ingredients.</p>
           </div>
-          <button id="ai-idea-btn" onclick="generateAIIdeas()" class="shrink-0 px-4 py-3 rounded-2xl bg-terra-500 hover:bg-terra-600 text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
+          <button id="ai-idea-btn" type="button" onclick="generateAIIdeas()" class="shrink-0 px-4 py-3 rounded-2xl bg-terra-500 hover:bg-terra-600 text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
             <span>✨</span> Create a New Toddler Meal
           </button>
         </div>
@@ -367,21 +373,21 @@
 
   <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-cream-dark px-2 py-2 flex items-center justify-around no-print shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
-    <button id="nav-mobile-recipes" onclick="switchTab('recipes')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-sage-600 bg-sage-50/80 transition-all">
+    <button id="nav-mobile-recipes" type="button" onclick="switchTab('recipes')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-sage-600 bg-sage-50/80 transition-all">
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
       <span class="text-[10px] font-bold">Recipes</span>
     </button>
 
-    <button id="nav-mobile-whatihave" onclick="switchTab('whatihave')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all">
+    <button id="nav-mobile-whatihave" type="button" onclick="switchTab('whatihave')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all">
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
       <span class="text-[10px] font-bold">What I Have</span>
     </button>
 
-    <button onclick="openRecipeForm(null)" class="flex items-center justify-center -mt-6 w-14 h-14 rounded-full bg-sage-500 text-white shadow-lg shadow-sage-500/30 active:scale-95 transition-transform border-4 border-cream">
+    <button type="button" onclick="openRecipeForm(null)" class="flex items-center justify-center -mt-6 w-14 h-14 rounded-full bg-sage-500 text-white shadow-lg shadow-sage-500/30 active:scale-95 transition-transform border-4 border-cream">
       <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
 
-    <button id="nav-mobile-history" onclick="switchTab('history')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all">
+    <button id="nav-mobile-history" type="button" onclick="switchTab('history')" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all">
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
       <span class="text-[10px] font-bold">Meal Log</span>
     </button>
@@ -397,13 +403,13 @@
           <span id="detail-last-made-badge" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-cream-dark text-charcoal-light truncate">Last made: Never</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openShareModal()" class="p-2.5 rounded-xl bg-sage-50 text-sage-700 hover:bg-sage-100 transition-colors" title="Share Recipe">
+          <button type="button" onclick="openShareModal()" class="p-2.5 rounded-xl bg-sage-50 text-sage-700 hover:bg-sage-100 transition-colors" title="Share Recipe">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
           </button>
-          <button onclick="editCurrentRecipe()" class="p-2.5 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal transition-colors" title="Edit Recipe">
+          <button type="button" onclick="editCurrentRecipe()" class="p-2.5 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal transition-colors" title="Edit Recipe">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           </button>
-          <button onclick="closeDetailModal()" class="p-2.5 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal transition-colors" title="Close">
+          <button type="button" onclick="closeDetailModal()" class="p-2.5 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal transition-colors" title="Close">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
@@ -452,18 +458,18 @@
               </h3>
               <p class="text-xs text-charcoal-muted mt-0.5">Tap any ingredient to enter what's in your fridge, or pick a batch size.</p>
             </div>
-            <button id="reset-scale-btn" onclick="resetScale()" class="hidden px-3 py-1.5 rounded-xl bg-terra-50 text-terra-600 text-xs font-bold hover:bg-terra-100 transition-colors shrink-0">
+            <button id="reset-scale-btn" type="button" onclick="resetScale()" class="hidden px-3 py-1.5 rounded-xl bg-terra-50 text-terra-600 text-xs font-bold hover:bg-terra-100 transition-colors shrink-0">
               Reset (1x)
             </button>
           </div>
 
           <!-- Quick Multipliers -->
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="setMultiplier(0.5)" data-mult="0.5" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">0.5x</button>
-            <button onclick="setMultiplier(1)" data-mult="1" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-sage-500 text-white transition-colors">1x</button>
-            <button onclick="setMultiplier(1.5)" data-mult="1.5" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">1.5x</button>
-            <button onclick="setMultiplier(2)" data-mult="2" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">2x</button>
-            <button onclick="setMultiplier(3)" data-mult="3" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">3x</button>
+            <button type="button" onclick="setMultiplier(0.5)" data-mult="0.5" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">0.5x</button>
+            <button type="button" onclick="setMultiplier(1)" data-mult="1" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-sage-500 text-white transition-colors">1x</button>
+            <button type="button" onclick="setMultiplier(1.5)" data-mult="1.5" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">1.5x</button>
+            <button type="button" onclick="setMultiplier(2)" data-mult="2" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">2x</button>
+            <button type="button" onclick="setMultiplier(3)" data-mult="3" class="mult-btn px-3 py-2 rounded-xl text-xs font-bold bg-cream-dark text-charcoal hover:bg-sage-100 transition-colors">3x</button>
             <div class="flex items-center gap-1 ml-auto">
               <span class="text-xs font-semibold text-charcoal-muted">Custom:</span>
               <input id="custom-mult-input" type="number" step="0.1" min="0.1" max="20" placeholder="1.0" onchange="setMultiplier(parseFloat(this.value))" class="w-16 px-2 py-1.5 rounded-xl border border-cream-dark bg-cream text-xs font-bold text-center focus:outline-none focus:border-sage-500" />
@@ -493,7 +499,7 @@
             <h3 class="text-sm font-extrabold text-charcoal flex items-center gap-1.5">
               <span>📝</span> Toddler Prep & Kitchen Notes
             </h3>
-            <button onclick="saveInlineNote()" id="save-note-btn" class="hidden px-2.5 py-1 rounded-lg bg-sage-500 text-white text-xs font-bold">Save Note</button>
+            <button type="button" onclick="saveInlineNote()" id="save-note-btn" class="hidden px-2.5 py-1 rounded-lg bg-sage-500 text-white text-xs font-bold">Save Note</button>
           </div>
           <textarea
             id="detail-notes-input"
@@ -506,7 +512,7 @@
 
         <!-- Delete Recipe Action -->
         <div class="pt-2 pb-4 flex justify-center">
-          <button onclick="confirmDeleteCurrentRecipe()" class="text-xs font-semibold text-red-500 hover:text-red-700 px-4 py-2 rounded-xl hover:bg-red-50 transition-colors">
+          <button type="button" onclick="confirmDeleteCurrentRecipe()" class="text-xs font-semibold text-red-500 hover:text-red-700 px-4 py-2 rounded-xl hover:bg-red-50 transition-colors">
             Delete this recipe
           </button>
         </div>
@@ -514,11 +520,11 @@
 
       <!-- Sticky Bottom Action Bar -->
       <div class="bg-white px-5 py-3.5 border-t border-cream-dark flex items-center gap-3 shrink-0">
-        <button onclick="openLogModal(currentRecipeId)" class="flex-1 py-3.5 px-4 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+        <button type="button" onclick="openLogModal(currentRecipeId)" class="flex-1 py-3.5 px-4 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           Log: Made Today
         </button>
-        <button onclick="openShareModal()" class="py-3.5 px-5 rounded-2xl bg-terra-50 hover:bg-terra-100 text-terra-600 font-bold text-sm transition-all flex items-center gap-1.5">
+        <button type="button" onclick="openShareModal()" class="py-3.5 px-5 rounded-2xl bg-terra-50 hover:bg-terra-100 text-terra-600 font-bold text-sm transition-all flex items-center gap-1.5">
           Share
         </button>
       </div>
@@ -530,7 +536,7 @@
     <div class="bg-cream w-full sm:max-w-xl max-h-[94vh] sm:rounded-3xl rounded-t-3xl flex flex-col overflow-hidden shadow-2xl animate-fade-in-up">
       <div class="bg-white px-5 py-4 border-b border-cream-dark flex items-center justify-between shrink-0">
         <h2 id="form-modal-title" class="text-lg font-extrabold text-charcoal">Add New Recipe</h2>
-        <button onclick="closeRecipeForm()" class="p-2 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal">
+        <button type="button" onclick="closeRecipeForm()" class="p-2 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -639,7 +645,7 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl animate-fade-in-up space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-charcoal">Log Meal</h3>
-        <button onclick="closeLogModal()" class="p-1.5 rounded-xl bg-cream-dark text-charcoal-light">
+        <button type="button" onclick="closeLogModal()" class="p-1.5 rounded-xl bg-cream-dark text-charcoal-light">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -682,8 +688,8 @@
       </div>
 
       <div class="flex gap-2.5 pt-2">
-        <button onclick="closeLogModal()" class="flex-1 py-3 rounded-2xl bg-cream-dark text-charcoal font-bold text-sm">Cancel</button>
-        <button onclick="submitMealLog()" class="flex-1 py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm">Save Log</button>
+        <button type="button" onclick="closeLogModal()" class="flex-1 py-3 rounded-2xl bg-cream-dark text-charcoal font-bold text-sm">Cancel</button>
+        <button type="button" onclick="submitMealLog()" class="flex-1 py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm">Save Log</button>
       </div>
     </div>
   </div>
@@ -693,7 +699,7 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl animate-fade-in-up space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-charcoal">Share with Caregiver</h3>
-        <button onclick="closeShareModal()" class="p-1.5 rounded-xl bg-cream-dark text-charcoal-light">
+        <button type="button" onclick="closeShareModal()" class="p-1.5 rounded-xl bg-cream-dark text-charcoal-light">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -703,15 +709,15 @@
       <textarea id="share-text-preview" readonly rows="8" class="w-full p-3.5 rounded-2xl bg-cream border border-cream-dark text-xs font-mono text-charcoal leading-relaxed focus:outline-none"></textarea>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <button onclick="copyShareText()" class="py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+        <button type="button" onclick="copyShareText()" class="py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
           Copy Text
         </button>
-        <button id="web-share-btn" onclick="nativeShareRecipe()" class="hidden py-3 rounded-2xl bg-charcoal hover:bg-charcoal-light text-white font-bold text-xs flex items-center justify-center gap-1.5">
+        <button id="web-share-btn" type="button" onclick="nativeShareRecipe()" class="hidden py-3 rounded-2xl bg-charcoal hover:bg-charcoal-light text-white font-bold text-xs flex items-center justify-center gap-1.5">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
           Share...
         </button>
-        <button onclick="printRecipeCard()" class="py-3 rounded-2xl bg-terra-50 hover:bg-terra-100 text-terra-600 font-bold text-xs flex items-center justify-center gap-1.5">
+        <button type="button" onclick="printRecipeCard()" class="py-3 rounded-2xl bg-terra-50 hover:bg-terra-100 text-terra-600 font-bold text-xs flex items-center justify-center gap-1.5">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
           Print Card
         </button>
@@ -726,7 +732,7 @@
         <h3 class="text-lg font-extrabold text-charcoal flex items-center gap-2">
           <span>🛒</span> Shopping List
         </h3>
-        <button onclick="closeShoppingDrawer()" class="p-2 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal">
+        <button type="button" onclick="closeShoppingDrawer()" class="p-2 rounded-xl bg-cream-dark text-charcoal-light hover:text-charcoal">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -734,7 +740,7 @@
       <div class="p-4 border-b border-cream-dark bg-white">
         <div class="flex gap-2">
           <input id="shopping-add-input" type="text" placeholder="Add missing item..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addManualShoppingItem();}" class="flex-1 px-3 py-2 rounded-xl bg-cream border border-cream-dark text-sm focus:outline-none focus:border-sage-500" />
-          <button onclick="addManualShoppingItem()" class="px-3.5 py-2 rounded-xl bg-sage-500 text-white text-xs font-bold">Add</button>
+          <button type="button" onclick="addManualShoppingItem()" class="px-3.5 py-2 rounded-xl bg-sage-500 text-white text-xs font-bold">Add</button>
         </div>
       </div>
 
@@ -743,10 +749,10 @@
       </ul>
 
       <div class="p-4 bg-white border-t border-cream-dark space-y-2">
-        <button onclick="copyShoppingList()" class="w-full py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm">
+        <button type="button" onclick="copyShoppingList()" class="w-full py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm">
           Copy for Rimi / WhatsApp
         </button>
-        <button onclick="clearShoppingList()" class="w-full py-2.5 rounded-2xl bg-cream-dark hover:bg-red-50 text-charcoal-light hover:text-red-600 font-bold text-xs transition-colors">
+        <button type="button" onclick="clearShoppingList()" class="w-full py-2.5 rounded-2xl bg-cream-dark hover:bg-red-50 text-charcoal-light hover:text-red-600 font-bold text-xs transition-colors">
           Clear Checked & List
         </button>
       </div>
@@ -758,24 +764,24 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl animate-fade-in-up space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-charcoal">Family Space & Backup</h3>
-        <button onclick="closeDataModal()" class="p-1.5 rounded-xl bg-cream-dark text-charcoal-light">
+        <button type="button" onclick="closeDataModal()" class="p-1.5 rounded-xl bg-cream-dark text-charcoal-light">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
       <div id="sync-status-box" class="p-3.5 rounded-2xl bg-cream border border-cream-dark text-xs text-charcoal-light leading-relaxed">
-        Running in local preview mode with pre-loaded toddler recipes. You can export your recipes as JSON to share with a partner or back them up.
+        Running in local mode with your 3 pre-loaded recipes. Changes save automatically in this browser.
       </div>
 
       <div class="space-y-2.5">
-        <button onclick="exportRecipesJSON()" class="w-full py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm">
+        <button type="button" onclick="exportRecipesJSON()" class="w-full py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm">
           Export Recipes & Logs (JSON)
         </button>
         <label class="block w-full py-3 rounded-2xl bg-cream-dark hover:bg-sage-50 text-charcoal font-bold text-sm text-center cursor-pointer transition-colors">
           Import Recipes (JSON)
           <input type="file" accept=".json" onchange="importRecipesJSON(event)" class="hidden" />
         </label>
-        <button onclick="restoreDefaultWeekRecipes()" class="w-full py-2.5 rounded-2xl bg-terra-50 hover:bg-terra-100 text-terra-600 font-bold text-xs transition-colors">
+        <button type="button" onclick="restoreDefaultWeekRecipes()" class="w-full py-2.5 rounded-2xl bg-terra-50 hover:bg-terra-100 text-terra-600 font-bold text-xs transition-colors">
           Restore Default 3 Recipes
         </button>
       </div>
@@ -791,8 +797,8 @@
         <p class="text-xs text-charcoal-muted mt-1">This will remove the recipe from your library.</p>
       </div>
       <div class="flex gap-2.5">
-        <button onclick="document.getElementById('delete-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-cream-dark text-charcoal font-bold text-sm">Cancel</button>
-        <button onclick="executeDeleteRecipe()" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm">Delete</button>
+        <button type="button" onclick="document.getElementById('delete-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-cream-dark text-charcoal font-bold text-sm">Cancel</button>
+        <button type="button" onclick="executeDeleteRecipe()" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm">Delete</button>
       </div>
     </div>
   </div>
@@ -807,6 +813,23 @@
   </div>
 
   <script>
+    // Surface any unexpected runtime error visually so issues never fail silently
+    function showErrorBanner(msg) {
+      const banner = document.getElementById('js-error-banner');
+      const text = document.getElementById('js-error-text');
+      if (banner && text) {
+        text.textContent = `App error: ${msg}`;
+        banner.classList.remove('hidden');
+      }
+    }
+    window.addEventListener('error', (e) => {
+      if (e && e.message) showErrorBanner(e.message);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      const reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Unexpected error';
+      showErrorBanner(reason);
+    });
+
     // Shared helpers (deep clone, local ISO date, escaping, whole-word matching)
     const cloneData = (val) => JSON.parse(JSON.stringify(val));
 
@@ -846,6 +869,7 @@
       d.setDate(d.getDate() - days);
       return toLocalISODate(d);
     };
+
     const FILTER_CHIPS = [
       { id: 'All', label: 'All Recipes' },
       { id: 'ThisWeek', label: 'Made This Week' },
@@ -1050,11 +1074,30 @@
         state.localStorageEnabled = true;
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.recipes)) state.recipes = parsed.recipes;
-        if (parsed && Array.isArray(parsed.logs)) state.logs = parsed.logs;
-        if (parsed && Array.isArray(parsed.fridgeItems)) state.fridgeItems = parsed.fridgeItems;
-        if (parsed && Array.isArray(parsed.activePantry)) state.activePantry = parsed.activePantry;
-        if (parsed && Array.isArray(parsed.shoppingList)) state.shoppingList = parsed.shoppingList;
+        if (parsed && Array.isArray(parsed.recipes)) {
+          state.recipes = parsed.recipes
+            .filter(r => r && typeof r === 'object' && r.id && r.title)
+            .map(r => ({
+              ...r,
+              ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
+              steps: Array.isArray(r.steps) ? r.steps : [],
+              allergens: Array.isArray(r.allergens) ? r.allergens : [],
+              tags: Array.isArray(r.tags) ? r.tags : [],
+              keywords: Array.isArray(r.keywords) ? r.keywords : []
+            }));
+        }
+        if (parsed && Array.isArray(parsed.logs)) {
+          state.logs = parsed.logs.filter(l => l && typeof l === 'object' && l.recipeTitle);
+        }
+        if (parsed && Array.isArray(parsed.fridgeItems)) {
+          state.fridgeItems = parsed.fridgeItems.filter(i => i && typeof i.name === 'string');
+        }
+        if (parsed && Array.isArray(parsed.activePantry)) {
+          state.activePantry = parsed.activePantry.filter(x => typeof x === 'string');
+        }
+        if (parsed && Array.isArray(parsed.shoppingList)) {
+          state.shoppingList = parsed.shoppingList.filter(i => i && typeof i.text === 'string');
+        }
       } catch (e) {
         state.localStorageEnabled = false;
       }
@@ -1076,29 +1119,6 @@
         showToast('Browser storage full — try removing large photos or export JSON');
       }
     }
-
-    // Expose functions globally for inline HTML handlers
-    Object.assign(window, {
-      switchTab, handleSearch, clearSearch, handleSort, setFilter, resetFilters,
-      openDetailModal, closeDetailModal, setMultiplier, resetScale,
-      startAnchorEdit, applyAnchorEdit, saveInlineNote, setDetailRating, toggleDetailTag,
-      openRecipeForm, closeRecipeForm, addIngredientRow, removeIngredientRow, toggleFormAllergen, saveRecipeForm,
-      handleRecipePhotoSelect, handleRecipePhotoDrop, removeFormPhoto,
-      editCurrentRecipe, confirmDeleteCurrentRecipe, executeDeleteRecipe,
-      openLogModal, closeLogModal, selectLogReaction, submitMealLog, handleLogPhotoSelect, removeLogPhoto,
-      openShareModal, closeShareModal, copyShareText, nativeShareRecipe, printRecipeCard,
-      openDataModal, closeDataModal, exportRecipesJSON, importRecipesJSON, restoreDefaultWeekRecipes,
-      addFridgeFromText, toggleFridgeUseFirst, removeFridgeItem, clearFridgeItems,
-      togglePantryStaple, parseRimiTextInput, handleRimiFileUpload, handleRimiReceiptPhoto,
-      toggleVoiceInput, generateAIIdeas, saveAIIdeaAsRecipe,
-      openShoppingDrawer, closeShoppingDrawer, addToShoppingList, addManualShoppingItem,
-      toggleShoppingItem, copyShoppingList, clearShoppingList
-    });
-
-    // Expose currentRecipeId getter for inline button
-    Object.defineProperty(window, 'currentRecipeId', {
-      get: () => state.currentRecipeId
-    });
 
     // Dynamic DB refs when Firebase is configured
     let fbFirestore = null;
@@ -1235,42 +1255,6 @@
       }
     }
 
-    async function restoreDefaultWeekRecipes() {
-      state.recipes = cloneData(SAMPLE_RECIPES);
-      state.logs = cloneData(SAMPLE_LOGS);
-      for (const r of state.recipes) await persistRecipe(r);
-      for (const l of state.logs) await persistLog(l);
-      renderRecipes();
-      renderHistory();
-      if (state.activeTab === 'whatihave') renderWhatIHave();
-      closeDataModal();
-      showToast('Restored your 3 recipes made this week!');
-    }
-
-    async function persistRecipe(recipe) {
-      if (state.firebaseEnabled && state.db && state.userId) {
-        try {
-          await setDoc(doc(state.db, 'artifacts', state.appId, 'users', state.userId, 'recipes', recipe.id), recipe);
-        } catch (e) { console.error(e); }
-      }
-    }
-
-    async function removeRecipeFromDB(id) {
-      if (state.firebaseEnabled && state.db && state.userId) {
-        try {
-          await deleteDoc(doc(state.db, 'artifacts', state.appId, 'users', state.userId, 'recipes', id));
-        } catch (e) { console.error(e); }
-      }
-    }
-
-    async function persistLog(log) {
-      if (state.firebaseEnabled && state.db && state.userId) {
-        try {
-          await setDoc(doc(state.db, 'artifacts', state.appId, 'users', state.userId, 'logs', log.id), log);
-        } catch (e) { console.error(e); }
-      }
-    }
-
     // Formatting Helpers
     function formatQty(val) {
       if (isNaN(val)) return '0';
@@ -1289,8 +1273,7 @@
       const now = new Date();
       now.setHours(0, 0, 0, 0);
       const then = new Date(dateStr + 'T00:00:00');
-      const diff = Math.round((now - then) / (1000 * 60 * 60 * 24));
-      return diff;
+      return Math.round((now - then) / (1000 * 60 * 60 * 24));
     }
 
     function formatLastMade(dateStr) {
@@ -1314,12 +1297,17 @@
     function switchTab(tab) {
       state.activeTab = tab;
       document.getElementById('view-recipes').classList.toggle('hidden', tab !== 'recipes');
+      document.getElementById('view-whatihave').classList.toggle('hidden', tab !== 'whatihave');
       document.getElementById('view-history').classList.toggle('hidden', tab !== 'history');
 
       // Desktop nav styles
       const dRec = document.getElementById('nav-desktop-recipes');
+      const dWih = document.getElementById('nav-desktop-whatihave');
       const dHis = document.getElementById('nav-desktop-history');
       dRec.className = tab === 'recipes'
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-sage-600 shadow-sm'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal';
+      dWih.className = tab === 'whatihave'
         ? 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-sage-600 shadow-sm'
         : 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal';
       dHis.className = tab === 'history'
@@ -1330,14 +1318,6 @@
       const mRec = document.getElementById('nav-mobile-recipes');
       const mWih = document.getElementById('nav-mobile-whatihave');
       const mHis = document.getElementById('nav-mobile-history');
-      const dWih = document.getElementById('nav-desktop-whatihave');
-
-      document.getElementById('view-whatihave').classList.toggle('hidden', tab !== 'whatihave');
-
-      dWih.className = tab === 'whatihave'
-        ? 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-sage-600 shadow-sm'
-        : 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-charcoal-light hover:text-charcoal';
-
       mRec.className = tab === 'recipes'
         ? 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-sage-600 bg-sage-50/80 transition-all'
         : 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl text-charcoal-muted transition-all';
@@ -1468,7 +1448,7 @@
       const container = document.getElementById('filter-chips-container');
       container.innerHTML = FILTER_CHIPS.map(chip => {
         const active = state.filter === chip.id;
-        return `<button onclick="setFilter('${chip.id}')" class="shrink-0 px-4 py-2 rounded-2xl text-xs font-bold transition-all ${
+        return `<button type="button" onclick="setFilter('${chip.id}')" class="shrink-0 px-4 py-2 rounded-2xl text-xs font-bold transition-all ${
           active
             ? 'bg-sage-500 text-white shadow-sm'
             : 'bg-white text-charcoal-light border border-cream-dark hover:border-sage-200'
@@ -1548,7 +1528,7 @@
 
         return `
         <article class="bg-white rounded-3xl border border-cream-dark shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">
-          <div onclick="openDetailModal('${escapeHtml(r.id)}')" class="cursor-pointer">
+          <div data-id="${escapeHtml(r.id)}" onclick="openDetailModal(this.dataset.id)" class="cursor-pointer">
             ${r.photo
               ? `<div class="aspect-[16/10] bg-cream-dark overflow-hidden"><img src="${escapeHtml(r.photo)}" alt="${escapeHtml(r.title)}" class="w-full h-full object-cover" /></div>`
               : `<div class="aspect-[16/10] bg-gradient-to-br from-sage-50 to-terra-50 flex items-center justify-center text-3xl">${r.mealType === 'Breakfast' ? '🥞' : r.mealType === 'Snack' ? '🧁' : '🥣'}</div>`
@@ -1564,7 +1544,7 @@
               <div class="flex items-center justify-between text-xs font-medium text-charcoal-muted">
                 <span class="flex items-center gap-1">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  ${r.prepTime} min
+                  ${escapeHtml(r.prepTime)} min
                   ${r.freezerFriendly ? '<span class="ml-1" title="Freezer-friendly">❄️</span>' : ''}
                 </span>
                 <div class="flex items-center gap-0.5">${stars}</div>
@@ -1579,10 +1559,10 @@
           </div>
 
           <div class="px-4 pb-4 pt-2 border-t border-cream-dark flex items-center gap-2">
-            <button onclick="openLogModal('${escapeHtml(r.id)}')" class="flex-1 py-2.5 rounded-xl bg-sage-50 hover:bg-sage-500 text-sage-700 hover:text-white text-xs font-bold transition-colors">
+            <button type="button" data-id="${escapeHtml(r.id)}" onclick="openLogModal(this.dataset.id)" class="flex-1 py-2.5 rounded-xl bg-sage-50 hover:bg-sage-500 text-sage-700 hover:text-white text-xs font-bold transition-colors">
               ✓ Made Today
             </button>
-            <button onclick="openDetailModal('${escapeHtml(r.id)}')" class="px-3.5 py-2.5 rounded-xl bg-cream-dark hover:bg-sage-100 text-charcoal text-xs font-bold transition-colors">
+            <button type="button" data-id="${escapeHtml(r.id)}" onclick="openDetailModal(this.dataset.id)" class="px-3.5 py-2.5 rounded-xl bg-cream-dark hover:bg-sage-100 text-charcoal text-xs font-bold transition-colors">
               Scale
             </button>
           </div>
@@ -1617,7 +1597,7 @@
                 <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg ${lm.cls}">${lm.label}</span>
                 <span class="text-xs font-medium text-charcoal-muted">${escapeHtml(l.date)}</span>
               </div>
-              <h4 class="text-sm font-extrabold text-charcoal cursor-pointer hover:text-sage-600" onclick="openDetailModal('${escapeHtml(l.recipeId)}')">${escapeHtml(l.recipeTitle)}</h4>
+              <h4 class="text-sm font-extrabold text-charcoal cursor-pointer hover:text-sage-600" data-id="${escapeHtml(l.recipeId)}" onclick="openDetailModal(this.dataset.id)">${escapeHtml(l.recipeTitle)}</h4>
               ${l.note ? `<p class="text-xs text-charcoal-light italic">“${escapeHtml(l.note)}”</p>` : ''}
             </div>
           </div>
@@ -1667,7 +1647,6 @@
       const currentScaled = Math.round(ing.qty * state.scaleFactor * 100) / 100;
       const row = document.getElementById(`ing-row-${idx}`);
       if (!row) return;
-      // Stop click bubbling so clicking inside the input or Go button doesn't reset edit mode
       row.innerHTML = `
         <div class="flex items-center justify-between gap-2 w-full py-1" onclick="event.stopPropagation()">
           <span class="text-sm font-bold text-terra-600">${escapeHtml(ing.name)}</span>
@@ -1739,7 +1718,7 @@
       document.getElementById('detail-stars').innerHTML = Array.from({ length: 5 }, (_, i) => {
         const starVal = i + 1;
         const filled = starVal <= (r.rating || 0);
-        return `<button onclick="setDetailRating(${starVal})" class="p-1 active:scale-125 transition-transform">
+        return `<button type="button" onclick="setDetailRating(${starVal})" class="p-1 active:scale-125 transition-transform">
           <svg class="w-6 h-6 ${filled ? 'text-terra-500 fill-terra-500' : 'text-cream-dark fill-cream-dark'}" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
         </button>`;
       }).join('');
@@ -1747,7 +1726,7 @@
       // Mood tags
       document.getElementById('detail-tags').innerHTML = MOOD_TAGS.map(tag => {
         const active = (r.tags || []).includes(tag);
-        return `<button data-tag="${escapeHtml(tag)}" onclick="toggleDetailTag(this.dataset.tag)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+        return `<button type="button" data-tag="${escapeHtml(tag)}" onclick="toggleDetailTag(this.dataset.tag)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
           active ? 'bg-sage-500 text-white' : 'bg-cream-dark text-charcoal-light hover:bg-sage-50'
         }">${escapeHtml(tag)}</button>`;
       }).join('');
@@ -2278,27 +2257,6 @@
       renderWhatIHave();
     }
 
-    function removeFridgeItem(idx) {
-      state.fridgeItems.splice(idx, 1);
-      renderWhatIHave();
-    }
-
-    function clearFridgeItems() {
-      state.fridgeItems = [];
-      state.aiIdeas = [];
-      document.getElementById('ai-ideas-container').classList.add('hidden');
-      renderWhatIHave();
-    }
-
-    function togglePantryStaple(item) {
-      if (state.activePantry.includes(item)) {
-        state.activePantry = state.activePantry.filter(x => x !== item);
-      } else {
-        state.activePantry.push(item);
-      }
-      renderWhatIHave();
-    }
-
     function localParseRimiText(text) {
       const lines = text.split(/\n|;/).map(l => l.trim()).filter(Boolean);
       const found = [];
@@ -2532,7 +2490,7 @@
                 const lm = formatLastMade(r.lastMade);
                 return `
                   <div class="bg-white rounded-3xl p-4 border border-cream-dark shadow-sm flex flex-col justify-between gap-3">
-                    <div onclick="openDetailModal('${escapeHtml(r.id)}')" class="cursor-pointer flex gap-3">
+                    <div data-id="${escapeHtml(r.id)}" onclick="openDetailModal(this.dataset.id)" class="cursor-pointer flex gap-3">
                       ${r.photo
                         ? `<img src="${escapeHtml(r.photo)}" class="w-20 h-20 rounded-2xl object-cover shrink-0 border border-cream-dark" />`
                         : `<div class="w-20 h-20 rounded-2xl bg-sage-50 flex items-center justify-center text-2xl shrink-0">🥣</div>`
@@ -2544,8 +2502,8 @@
                         </div>
                         <h4 class="text-sm font-extrabold text-charcoal leading-snug line-clamp-2">${escapeHtml(r.title)}</h4>
                         <div class="text-[11px] text-charcoal-muted flex items-center gap-2">
-                          <span>⏱ ${r.prepTime}m</span>
-                          <span>⭐ ${r.rating || 0}/5</span>
+                          <span>⏱ ${escapeHtml(r.prepTime)}m</span>
+                          <span>⭐ ${escapeHtml(r.rating || 0)}/5</span>
                           ${s.useFirstHits > 0 ? '<span class="text-terra-600 font-bold">🔥 Uses expiring</span>' : ''}
                         </div>
                       </div>
@@ -2750,14 +2708,48 @@
       showToast('Shopping list cleared');
     }
 
-    // Initial Boot
-    loadLocalState();
-    document.getElementById('sort-select').value = state.sort;
-    renderFilterChips();
-    renderRecipes();
-    renderHistory();
-    renderShoppingList();
-    initFirebase();
+    // Expose functions globally for inline HTML handlers
+    Object.assign(window, {
+      switchTab, handleSearch, clearSearch, handleSort, setFilter, resetFilters,
+      openDetailModal, closeDetailModal, setMultiplier, resetScale,
+      startAnchorEdit, applyAnchorEdit, saveInlineNote, setDetailRating, toggleDetailTag,
+      openRecipeForm, closeRecipeForm, addIngredientRow, removeIngredientRow, toggleFormAllergen, saveRecipeForm,
+      handleRecipePhotoSelect, handleRecipePhotoDrop, removeFormPhoto,
+      editCurrentRecipe, confirmDeleteCurrentRecipe, executeDeleteRecipe,
+      openLogModal, closeLogModal, selectLogReaction, submitMealLog, handleLogPhotoSelect, removeLogPhoto,
+      openShareModal, closeShareModal, copyShareText, nativeShareRecipe, printRecipeCard,
+      openDataModal, closeDataModal, exportRecipesJSON, importRecipesJSON, restoreDefaultWeekRecipes,
+      addFridgeFromText, toggleFridgeUseFirst, removeFridgeItem, clearFridgeItems,
+      togglePantryStaple, parseRimiTextInput, handleRimiFileUpload, handleRimiReceiptPhoto,
+      toggleVoiceInput, generateAIIdeas, saveAIIdeaAsRecipe,
+      openShoppingDrawer, closeShoppingDrawer, addToShoppingList, addManualShoppingItem,
+      toggleShoppingItem, copyShoppingList, clearShoppingList
+    });
+
+    Object.defineProperty(window, 'currentRecipeId', {
+      get: () => state.currentRecipeId
+    });
+
+    // Safe Initial Boot
+    function bootApp() {
+      try {
+        loadLocalState();
+        document.getElementById('sort-select').value = state.sort;
+        renderFilterChips();
+        renderRecipes();
+        renderHistory();
+        renderShoppingList();
+        initFirebase();
+      } catch (err) {
+        showErrorBanner(err && err.message ? err.message : String(err));
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
   </script>
 </body>
 </html>
